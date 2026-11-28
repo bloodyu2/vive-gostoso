@@ -100,7 +100,7 @@ describe('mapa das plaquinhas (04/11/2026)', () => {
       'gostoso-expedicoes',
       'pousada-parcel-do-gostoso',
       'casa-gostoso-mar',
-      'serido-praia',
+      'hibyscus-restaurante',
       'casa-reduto-artesanato',
       'cafe-com-biscoitos-damy',
       'pousada-oasis-dos-ventos',
@@ -175,9 +175,12 @@ describe('mapa das plaquinhas (04/11/2026)', () => {
     }
   })
 
-  it('o 04 mostra o nome certo, O Jardim do Seridó, e o Instagram dele', () => {
-    expect(PLAQUINHAS['04'].nome).toBe('O Jardim do Seridó')
-    expect(linkDoInstagram(PLAQUINHAS['04'].instagram)).toBe('https://www.instagram.com/ojardimdoserido/')
+  it('o 04 e o Hibyscus (realocado do Seridó em 28/11/2026), com Google da ficha e Instagram que existe', () => {
+    expect(PLAQUINHAS['04'].slug).toBe('hibyscus-restaurante')
+    expect(linkDeAvaliacao(PLAQUINHAS['04'])).toBe(
+      'https://search.google.com/local/writereview?placeid=ChIJxxu7IIUNtAcR0ewzZoKLZ44',
+    )
+    expect(linkDoInstagram(PLAQUINHAS['04'].instagram)).toBe('https://www.instagram.com/hibyscusrestaurante_/')
   })
 
   it('o foco da foto, quando existe, fica entre 0 e 100', () => {
