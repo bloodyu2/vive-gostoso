@@ -55,13 +55,12 @@ export const PLAQUINHAS: Record<string, Plaquinha> = {
   '02': { slug: 'pousada-parcel-do-gostoso', placeId: 'ChIJuaTOKpUNtAcRa1AsybalEM0' },
   // 03 e 05 INVERTIDOS em 09/11/2026 (Victor): as plaquinhas fisicas foram entregues trocadas; a da Casa Reduto e a 05 e a da Casa Gostoso Mar e a 03. Nao reimprimir.
   '03': { slug: 'casa-gostoso-mar', placeId: 'ChIJJ8_sBNUNtAcRKxU6do-yUDE' },
-  // O nome certo e "O Jardim do Seridó" (Victor, 04/11/2026); a linha do banco ainda se chama "Seridó Praia".
-  '04': {
-    slug: 'serido-praia',
-    nome: 'O Jardim do Seridó',
-    placeId: 'ChIJXz2VsTkMtAcRT7gQp1I82Xw',
-    instagram: 'ojardimdoserido',
-  },
+  // 04 passou do Jardim do Seridó para o Hibyscus em 28/11/2026 (Victor): a plaquinha do Seridó nunca foi
+  // entregue (so 05 a 09 estao em campo) e as plaquinhas sao emprestadas, entao o codigo foi realocado,
+  // como foi feito com a Flor de Caju no 09. O Hibyscus recusou o Passaporte por ora (26/10): a pagina
+  // mostra so o convite discreto; se ele entrar (linha em gostoso_club_partners), mostra a vantagem sozinha.
+  // O Seridó continua no clube e em /negocio/serido-praia; so perdeu o codigo.
+  '04': { slug: 'hibyscus-restaurante', placeId: 'ChIJxxu7IIUNtAcR0ewzZoKLZ44', instagram: 'hibyscusrestaurante_' },
   '05': { slug: 'casa-reduto-artesanato', placeId: 'ChIJ_cvxpfEPtAcRUb4jnsKYVsM' },
   '06': { slug: 'cafe-com-biscoitos-damy', placeId: 'ChIJMwadNvVztAcRtw5vrUFQSCA' },
   '07': {
