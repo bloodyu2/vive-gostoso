@@ -23,7 +23,7 @@
   --color-teal-500: #0D7C7C;
   --color-teal-600: #0A6A6A;
   --color-teal-700: #085E5E;
-  --color-teal:     #0D7C7C;
+  --color-teal:     #0C7A7A; /* era #0D7C7C: 4,48:1 sobre o fundo claro, abaixo dos 4,5:1 do AA (Lighthouse 30/11/2026, KAN-1043) */
   --color-teal-light: #E6F5F5;
   --color-teal-dark:  #085E5E;
 
