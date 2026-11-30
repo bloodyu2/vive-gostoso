@@ -215,11 +215,10 @@ export function CarrosselNovos({ itens }: { itens: ItemCarrossel[] }) {
         {itens.map((b, i) => (
           <li
             key={b.id}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={t('home.carrossel_item', { atual: i + 1, total })}
             className="snap-start shrink-0 w-[86%] sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)]"
           >
+            {/* O papel de slide fica num div dentro do li: li com role=group dentro de ul e invalido (axe: list). */}
+            <div role="group" aria-roledescription="slide" aria-label={t('home.carrossel_item', { atual: i + 1, total })}>
             <Link
               href={lp(`/negocio/${b.slug}`)}
               className="group relative block aspect-[4/5] sm:aspect-[4/3] overflow-hidden rounded-2xl bg-teal-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
@@ -250,6 +249,7 @@ export function CarrosselNovos({ itens }: { itens: ItemCarrossel[] }) {
                 {b.category && <p className="mt-1 text-sm text-white/90">{b.category.name}</p>}
               </div>
             </Link>
+            </div>
           </li>
         ))}
       </ul>
