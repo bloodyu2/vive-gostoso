@@ -138,7 +138,6 @@ export function Footer() {
             href="https://balaio.net/?utm_source=vivegostoso&utm_medium=rodape&utm_campaign=credito-site"
             target="_blank"
             rel="noopener"
-            aria-label={`${t('footer.feito_por')} Balaio Digital`}
             className="flex min-h-[44px] items-center gap-2 opacity-80 hover:opacity-100 transition-opacity"
           >
             <span className="font-medium">{t('footer.feito_por')}</span>
