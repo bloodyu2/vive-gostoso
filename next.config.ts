@@ -47,13 +47,13 @@ const config: NextConfig = {
      Vitor B ficou de fora de proposito: os dois registros dividem telefone mas
      tem nome e endereco diferentes, e a decisao de qual manter depende de
      confirmacao do dono do projeto. */
-  /* /baixar: pagina de download do app Vive Gostoso (QR code e botao) e a pagina do desafio Turnstile do
-     cadastro do app. Sao arquivos estaticos em public/baixar (gerados por download/build.mjs do repositorio do
-     app). O proxy.ts nao passa por elas (matcher), entao aqui o endereco sem barra aponta para o index.html. */
+  /* /baixar: a pagina de download do app saiu do ar em 08/12/2026 (ordem do Victor, ela anunciava
+     "corrida ou entrega" e rendeu pedido de entrega de compras no WhatsApp do Vive). Sobrou so o desafio
+     Turnstile do cadastro do app, que e estatico em public/baixar/verificar (gerado por
+     download/build.mjs do repositorio do app). O proxy.ts nao passa por ele (matcher). */
   async rewrites() {
     return {
       beforeFiles: [
-        { source: '/baixar', destination: '/baixar/index.html' },
         { source: '/baixar/verificar', destination: '/baixar/verificar/index.html' },
       ],
       afterFiles: [],
