@@ -100,6 +100,46 @@ const config: NextConfig = {
       ['/evento/a44fdb72-4f46-42cc-9285-6d276e79b35d', '/participe'],
       ['/evento/4777752d-2205-4a00-bdcb-16f0196f3352', '/participe'],
       ['/evento/8d26bfbd-42cb-42a0-b622-8d161fdb9936', '/participe'],
+      /* Farmacia Verde e RESTAURANTE com nome de farmacia: categoria
+         Restaurantes, instagram `farmaciaverderestaurante`. Por isso o destino e
+         a listagem de comida /come, e nao a /contrate nem um 410 -- as duas
+         leituras anteriores do caso, corrigidas pelo Gerente em 09/12/2026
+         (KAN-1112). Mandar quem procurava este restaurante para uma pagina de
+         servico, ou para uma lapide, era enganar o visitante nos dois casos.
+
+         Por que ela da 404 sem ter sido despublicada: no banco ela esta
+         `is_published = true` mas `active = false`. Nao e bug de rota. O banco
+         so guarda `updated_at`, que marca a ULTIMA ALTERACAO do registro:
+         ultima alteracao em 20/09/2026, 08h27 de Brasilia (11:27:01Z). A data da
+         desativacao nao esta registrada. Conferido por select em 09/12/2026, e
+         ela nao esta no sitemap.
+
+         SE REATIVAR O REGISTRO (active = true), APAGAR ESTA LINHA: o redirect
+         roda antes da rota, entao com a linha aqui a pagina do negocio fica
+         escondida atras do 308 e ninguem percebe.
+
+         Fica aqui e nao em duplicatas porque o destino sai de /negocio/. O slug
+         /come e o mesmo nos tres idiomas (/en/eat e /es/comer dao 404), entao o
+         /:lang do flatMap manda cada idioma para a propria listagem e o redirect
+         nao contradiz o hreflang. */
+      ['/negocio/farmacia-verde', '/come'],
+      /* Pizzaria Trilha do Vento (KAN-1115). Orfa: nao estava no relatorio do
+         Search Console, apareceu numa varredura do banco por registros
+         `is_published = true` com `active = false` -- ela e a farmacia-verde sao
+         os dois unicos, e as duas tem o mesmo `updated_at`: ultima alteracao em
+         20/09/2026, 08h27 de Brasilia (11:27:01Z). A data da desativacao nao
+         esta registrada; o `updated_at` igual indica que a ultima alteracao das
+         duas foi a mesma operacao, nao a data em que sairam do ar. Da 404 nos
+         tres idiomas e esta fora do sitemap.
+
+         Destino /come, a listagem de comida, porque nao ha sucessora propria:
+         nenhuma pizzaria publicada com esse nome (hoje sao `quintal-pizzaria` e
+         `trapiche-restaurante-pizzaria`) e o telefone antigo nao existe em
+         nenhum negocio publicado.
+
+         SE REATIVAR O REGISTRO (active = true), APAGAR ESTA LINHA: mesmo motivo
+         da farmacia-verde acima. */
+      ['/negocio/trilha-do-vento', '/come'],
     ]
 
     return [
