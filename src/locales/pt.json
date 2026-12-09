@@ -55,6 +55,10 @@
     "mapa": {
       "title": "Mapa de São Miguel do Gostoso, praias e região",
       "description": "Mapa de São Miguel do Gostoso com as praias, os negócios da cidade e pontos da região, de Pedra Grande a Touros, com rota para chegar em cada um."
+    },
+    "contatos": {
+      "title": "Contatos úteis e emergência em São Miguel do Gostoso",
+      "description": "Telefones de emergência, saúde, polícia, prefeitura e consulados para quem está em São Miguel do Gostoso, copiados das fontes oficiais, com link de cada fonte."
     }
   },
   "nav": {
