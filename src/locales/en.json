@@ -55,6 +55,10 @@
     "mapa": {
       "title": "Map of São Miguel do Gostoso, beaches and region",
       "description": "Map of São Miguel do Gostoso with the beaches, local businesses and landmarks of the region, from Pedra Grande to Touros, with directions to each."
+    },
+    "contatos": {
+      "title": "Emergency and useful contacts in São Miguel do Gostoso",
+      "description": "Emergency, health, police, city hall and consulate phone numbers for São Miguel do Gostoso, copied from official sources, with a link to each source."
     }
   },
   "nav": {
