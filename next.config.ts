@@ -44,9 +44,16 @@ const config: NextConfig = {
      /es/negocio/mantido, nunca para a versao pt, senao o redirect contradiz o
      hreflang e reintroduz o problema por outra porta.
 
-     Vitor B ficou de fora de proposito: os dois registros dividem telefone mas
-     tem nome e endereco diferentes, e a decisao de qual manter depende de
-     confirmacao do dono do projeto. */
+     Vitor B: o texto que estava aqui dizia que ele ficou de fora por existirem
+     dois registros dividindo telefone, com nome e endereco diferentes. Isso nao
+     era verdade, e por isso a decisao ficou parada a espera de uma escolha que
+     nao precisava ser feita.
+
+     Leitura do banco de producao em 09/12/2026 (`gostoso_businesses`, select):
+     existe UM registro so, `vitor-b-la-pasta`, publicado, instagram
+     `restaurantevitorb_smg`. O slug `restaurante-vitor-b` nao tem registro
+     nenhum. Nao ha duplicata, nao ha o que escolher: o destino e o unico que
+     existe, e o slug antigo so precisa apontar para ele (KAN-1112). */
   /* /baixar: a pagina de download do app saiu do ar em 08/12/2026 (ordem do Victor, ela anunciava
      "corrida ou entrega" e rendeu pedido de entrega de compras no WhatsApp do Vive). Sobrou so o desafio
      Turnstile do cadastro do app, que e estatico em public/baixar/verificar (gerado por
@@ -65,6 +72,8 @@ const config: NextConfig = {
       ['flor-de-caju-cafe-livros', 'flor-de-caju'],
       ['positano', 'positano-restaurante'],
       ['awara-pousada', 'awara-pousada-boutique'],
+      // Slug trocado: restaurante-vitor-b virou vitor-b-la-pasta (KAN-1112).
+      ['restaurante-vitor-b', 'vitor-b-la-pasta'],
     ]
     /* A rota /resolva saiu do produto em 2026-09-07. Ela esteve no sitemap nos
        tres idiomas, entao existe URL indexada e existe quem tenha guardado o
@@ -75,6 +84,22 @@ const config: NextConfig = {
       ['/resolva', '/contrate'],
       // A Praia do Amor e de Pipa, nao de Gostoso: a pagina de mares saiu em 08/10/2026.
       ['/explore/mares/praia-do-amor', '/explore/mares'],
+      /* O Venturi Glamping saiu do /negocio e o sucessor e a /fique (KAN-1111).
+         Fica aqui e nao em duplicatas de proposito: duplicatas fixa /negocio/ nos
+         dois lados, e /negocio/fique responde 404. O slug /fique e o mesmo nos tres
+         idiomas, entao o :lang do flatMap resolve en e es sem entrada extra. */
+      ['/negocio/venturi-glamping', '/fique'],
+      /* Eventos com UUID morto, levantados na varredura de 09/12/2026 (KAN-1112).
+         Vao para a /participe, que e onde o evento novo e anunciado. Uma entrada
+         por UUID resolve os tres idiomas, porque o flatMap abaixo gera o /:lang
+         e o destino vira /:lang/participe: nao precisa de uma linha por locale. */
+      ['/evento/af61b7d9-21e0-4b08-aa65-909484661f95', '/participe'],
+      ['/evento/4cb54f69-fea7-460a-86f6-f3da1d2bdcad', '/participe'],
+      ['/evento/54d6a681-2001-4e1e-89b2-72b5eb19e444', '/participe'],
+      ['/evento/a7cac2ae-a898-4062-9fce-e3ef05d6a481', '/participe'],
+      ['/evento/a44fdb72-4f46-42cc-9285-6d276e79b35d', '/participe'],
+      ['/evento/4777752d-2205-4a00-bdcb-16f0196f3352', '/participe'],
+      ['/evento/8d26bfbd-42cb-42a0-b622-8d161fdb9936', '/participe'],
     ]
 
     return [
