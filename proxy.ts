@@ -13,6 +13,56 @@ function gerarNonce(): string {
   return btoa(String.fromCharCode(...bytes))
 }
 
+/** Caminhos que devolvem 410 Gone (KAN-1113).
+ *
+ *  Por que aqui e nao em next.config.ts: o `redirects()` do Next so emite 3xx,
+ *  nao existe como devolver 410 por ele, e o projeto nao tinha nenhum mecanismo
+ *  de 410 -- so `notFound()` e as listas de redirect. Esta e a peca que faltava.
+ *
+ *  Os tres caminhos sao base64 de 16 bytes, exatamente o formato do nonce de CSP
+ *  que este mesmo arquivo gera logo acima. Nunca foram conteudo do site, nao
+ *  estao no sitemap e nenhuma rota os monta, entao nao ha destino a inventar: um
+ *  308 para a home viraria soft-404. O 410 faz o Google tirar do indice.
+ *
+ *  CUIDADO ao mexer nesta lista: o valor base64 tem `+`, `=` e `/`, e a barra de
+ *  dentro do valor parte o caminho em segmentos -- e por isso que o primeiro
+ *  aparece como `/L/...`, onde o `L` e o primeiro caractere do valor e nao uma
+ *  pasta. O casamento e por `pathname` INTEIRO e exato. Nunca por prefixo nem por
+ *  segmento: um prefixo `/L/` levaria 410 a qualquer rota futura sob /L/, e o
+ *  criterio deste ticket e que o 404 amigavel do site continue valendo para todo
+ *  o resto. */
+const CAMINHOS_410 = new Set([
+  '/L/ATz06Ib+Os2FJKd/PGA==',
+  '/ZX0lx+eBxzhXuva+IbrXQ==',
+  '/miECkbYS+92GLlQtthOYA==',
+])
+
+function ehCaminho410(pathname: string): boolean {
+  if (CAMINHOS_410.has(pathname)) return true
+  /* O mesmo caminho pode chegar percent-encoded (`%2B` no lugar do `+`, `%3D` no
+     lugar do `=`), dependendo de quem faz a requisicao. Comparamos tambem a forma
+     decodificada para o 410 nao escapar por diferenca de codificacao. */
+  try {
+    return CAMINHOS_410.has(decodeURIComponent(pathname))
+  } catch {
+    /* Percent-encoding invalido: nao e nenhum dos tres, segue o fluxo normal. */
+    return false
+  }
+}
+
+/* Sem CSS inline: a CSP do site exige nonce em `style`, e esta pagina e uma
+   lapide para rastreador. O link para /explore fica para quem cair aqui de olho. */
+const CORPO_410 = `<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Endereco que nao existe mais</title></head>
+<body>
+<h1>Este endereco nao existe mais</h1>
+<p>Ele nunca foi uma pagina do Vive Gostoso e nao tem substituto.</p>
+<p><a href="/explore">Ver o que tem em Sao Miguel do Gostoso</a></p>
+</body>
+</html>
+`
+
 /** A CSP precisa estar nos DOIS lados, e a ordem importa.
  *
  *  No lado da REQUISICAO: o Next le o nonce do cabecalho
@@ -30,6 +80,21 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const nonce = gerarNonce()
   const csp = montarCsp(nonce)
+
+  /* O 410 vem antes de tudo: e resposta final, nao passa pelo i18n (que daria um
+     rewrite para /pt/...) nem pelo refresh de sessao do Supabase. O casamento e
+     exato, entao qualquer outro caminho segue o fluxo normal e continua caindo
+     no 404 amigavel do site. */
+  if (ehCaminho410(pathname)) {
+    return new NextResponse(CORPO_410, {
+      status: 410,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'X-Robots-Tag': 'noindex',
+        'Content-Security-Policy': csp,
+      },
+    })
+  }
 
   // Antes de qualquer middleware: o next-intl copia estes headers no rewrite.
   request.headers.set('x-nonce', nonce)
