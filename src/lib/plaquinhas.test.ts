@@ -28,7 +28,7 @@ describe('codigoValido', () => {
 
 describe('plaquinhaDoCodigo', () => {
   it('codigo sem negocio cadastrado nao tem pagina (cai na home)', () => {
-    expect(plaquinhaDoCodigo('12')).toBeNull()
+    expect(plaquinhaDoCodigo('13')).toBeNull()
     expect(plaquinhaDoCodigo('00')).toBeNull()
     expect(DESTINO_PADRAO).toBe('https://www.vivegostoso.com.br/')
   })
@@ -72,8 +72,8 @@ describe('linkDeAvaliacao', () => {
 
 describe('o mapa preenchido (PLAQUINHAS) e coerente', () => {
   const entradas = Object.entries(PLAQUINHAS)
-  it('so tem codigos de 01 a 11', () => {
-    for (const [codigo] of entradas) expect(codigo, codigo).toMatch(/^(0[1-9]|1[01])$/)
+  it('so tem codigos de 01 a 12', () => {
+    for (const [codigo] of entradas) expect(codigo, codigo).toMatch(/^(0[1-9]|1[0-2])$/)
   })
   it('cada linha traz um slug no formato dos slugs do site', () => {
     for (const [codigo, p] of entradas) expect(p.slug, codigo).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
@@ -92,8 +92,8 @@ describe('o mapa preenchido (PLAQUINHAS) e coerente', () => {
 describe('mapa das plaquinhas (04/11/2026)', () => {
   const codigos = Object.keys(PLAQUINHAS)
 
-  it('os onze codigos tem negocio, e nenhum negocio se repete', () => {
-    expect(codigos.sort()).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'])
+  it('os doze codigos tem negocio, e nenhum negocio se repete entre os principais', () => {
+    expect(codigos.sort()).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'])
     const slugs = codigos.map((c) => PLAQUINHAS[c].slug)
     expect(new Set(slugs).size).toBe(slugs.length)
     expect(slugs).toEqual([
@@ -108,6 +108,7 @@ describe('mapa das plaquinhas (04/11/2026)', () => {
       'flor-de-caju',
       'gostoso-buggy',
       'casa-surya',
+      'lokos-por-kite',
     ])
   })
 
@@ -116,8 +117,8 @@ describe('mapa das plaquinhas (04/11/2026)', () => {
     expect(PLAQUINHAS['03'].slug).toBe('casa-gostoso-mar')
   })
 
-  it('todo negocio do mapa tem link de avaliacao do Google, sempre de place_id', () => {
-    for (const c of codigos) {
+  it('todo negocio do mapa tem link de avaliacao do Google, sempre de place_id (menos a 12, Lokos por Kite: a ficha dela nao existe no Maps)', () => {
+    for (const c of codigos.filter((c) => c !== '12')) {
       const link = linkDeAvaliacao(PLAQUINHAS[c])
       expect(link, c).toMatch(/^https:\/\/search\.google\.com\/local\/writereview\?placeid=ChIJ[A-Za-z0-9_-]{23}$/)
     }
@@ -215,6 +216,12 @@ describe('varios negocios na mesma plaquinha', () => {
   const principais = Object.values(PLAQUINHAS)
   const comExtras = Object.entries(PLAQUINHAS).filter(([, p]) => (p.extras ?? []).length > 0)
 
+  it('a 12 e a Lokos por Kite, sem place_id e sem Instagram no mapa (vem do banco)', () => {
+    expect(plaquinhaDoCodigo('12')).toEqual({ slug: 'lokos-por-kite' })
+    expect(linkDeAvaliacao(plaquinhaDoCodigo('12')!)).toBeNull()
+    expect(plaquinhaReservada('12')).toBe(false)
+  })
+
   it('a 07 (Oasis dos Ventos) traz a Lokos por Kite depois da pousada, com o Instagram dela', () => {
     expect(PLAQUINHAS['07'].slug).toBe('pousada-oasis-dos-ventos')
     const extra = PLAQUINHAS['07'].extras?.[0]
@@ -235,9 +242,10 @@ describe('varios negocios na mesma plaquinha', () => {
     expect(linkDeAvaliacaoExtra({ slug: 'x', avaliar: 'https://exemplo.com/r' })).toBeNull()
   })
 
-  it('nenhum negocio aparece duas vezes no mapa (nem como principal e extra, nem em dois codigos)', () => {
+  it('nenhum negocio aparece duas vezes no mapa (nem como principal e extra, nem em dois codigos), exceto a Lokos por Kite: extra da 07 e principal da 12 (08/12/2026)', () => {
     const slugs = [...principais.map((p) => p.slug), ...principais.flatMap((p) => (p.extras ?? []).map((e) => e.slug))]
-    expect(new Set(slugs).size).toBe(slugs.length)
+    const repetidos = slugs.filter((s, i) => slugs.indexOf(s) !== i)
+    expect(repetidos).toEqual(['lokos-por-kite'])
   })
 
   it('o codigo continua apontando para o negocio principal: os adesivos ja colados nao mudam', () => {
