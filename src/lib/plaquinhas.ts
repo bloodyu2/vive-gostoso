@@ -82,6 +82,8 @@ export const PLAQUINHAS: Record<string, Plaquinha> = {
   // mesmo endereco (Rua Ubaia Doce, 04), "Casa Surya hospedagem e autocuidado": o estudio nao tem ficha propria.
   // O place_id foi montado a partir do id da ficha e conferido: o link de avaliacao abre essa ficha.
   '11': { slug: 'casa-surya', placeId: 'ChIJD9mlCyINtAcR7hX6COzVKHw', instagram: 'casasurya.smg' },
+  // Lokos por Kite, plaquinha 12 (Encarregado Vive Gostoso, 08/12/2026). Sem place_id: a ficha dela nao existe no Maps, entao o botao do Google some. O Instagram vem do banco.
+  '12': { slug: 'lokos-por-kite' },
 }
 
 /** Codigos impressos que ainda nao tem negocio: abrem uma pagina do proprio Vive Gostoso
