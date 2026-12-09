@@ -1,6 +1,6 @@
 // Plaquinhas dos estabelecimentos de Sao Miguel do Gostoso.
 // O QR impresso aponta sempre para vivegostoso.com.br/p/<codigo> (codigo de 2 digitos,
-// 01 a 11) e este arquivo decide de qual negocio e cada um. Assim a plaquinha se
+// 01 a 12) e este arquivo decide de qual negocio e cada um. Assim a plaquinha se
 // imprime uma vez e o negocio se define depois: basta preencher a linha do codigo.
 //
 // A pagina /p/<codigo> mostra o lugar, leva para a avaliacao do Google e para o
