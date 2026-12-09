@@ -64,6 +64,7 @@ const config: NextConfig = {
     const duplicatas: Array<[string, string]> = [
       ['flor-de-caju-cafe-livros', 'flor-de-caju'],
       ['positano', 'positano-restaurante'],
+      ['awara-pousada', 'awara-pousada-boutique'],
     ]
     /* A rota /resolva saiu do produto em 2026-09-07. Ela esteve no sitemap nos
        tres idiomas, entao existe URL indexada e existe quem tenha guardado o
