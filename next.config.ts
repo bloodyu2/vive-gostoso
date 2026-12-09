@@ -140,6 +140,11 @@ const config: NextConfig = {
          SE REATIVAR O REGISTRO (active = true), APAGAR ESTA LINHA: mesmo motivo
          da farmacia-verde acima. */
       ['/negocio/trilha-do-vento', '/come'],
+      /* /contato no singular nunca existiu e dava 404, mas e o endereco que a pessoa digita
+         ou que outro site escreve para a pagina de contatos uteis (09/12/2026). Mesmo
+         mecanismo das rotas acima: o flatMap gera /en/contato e /es/contato para o
+         proprio idioma, sem contradizer o hreflang. */
+      ['/contato', '/contatos'],
     ]
 
     return [
