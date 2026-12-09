@@ -1,6 +1,6 @@
 // Plaquinhas dos estabelecimentos de Sao Miguel do Gostoso.
 // O QR impresso aponta sempre para vivegostoso.com.br/p/<codigo> (codigo de 2 digitos,
-// 01 a 11) e este arquivo decide de qual negocio e cada um. Assim a plaquinha se
+// 01 a 12) e este arquivo decide de qual negocio e cada um. Assim a plaquinha se
 // imprime uma vez e o negocio se define depois: basta preencher a linha do codigo.
 //
 // A pagina /p/<codigo> mostra o lugar, leva para a avaliacao do Google e para o
@@ -82,6 +82,8 @@ export const PLAQUINHAS: Record<string, Plaquinha> = {
   // mesmo endereco (Rua Ubaia Doce, 04), "Casa Surya hospedagem e autocuidado": o estudio nao tem ficha propria.
   // O place_id foi montado a partir do id da ficha e conferido: o link de avaliacao abre essa ficha.
   '11': { slug: 'casa-surya', placeId: 'ChIJD9mlCyINtAcR7hX6COzVKHw', instagram: 'casasurya.smg' },
+  // Lokos por Kite, plaquinha 12 (Encarregado Vive Gostoso, 08/12/2026). Sem place_id: a ficha dela nao existe no Maps, entao o botao do Google some. O Instagram vem do banco.
+  '12': { slug: 'lokos-por-kite' },
 }
 
 /** Codigos impressos que ainda nao tem negocio: abrem uma pagina do proprio Vive Gostoso

@@ -236,8 +236,8 @@ describe('plaquinha do negocio', () => {
     expect(codigosDaPlaquinha('casa-surya')).toEqual(['11'])
   })
 
-  it('negocio extra de uma plaquinha usa o codigo dela', () => {
-    expect(codigosDaPlaquinha('lokos-por-kite')).toEqual(['07'])
+  it('negocio extra de uma plaquinha usa o codigo dela, alem do proprio (a Lokos e extra da 07 e principal da 12)', () => {
+    expect(codigosDaPlaquinha('lokos-por-kite')).toEqual(['07', '12'])
   })
 
   it('negocio sem plaquinha devolve lista vazia', () => {
