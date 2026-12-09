@@ -75,6 +75,11 @@ const config: NextConfig = {
       ['/resolva', '/contrate'],
       // A Praia do Amor e de Pipa, nao de Gostoso: a pagina de mares saiu em 08/10/2026.
       ['/explore/mares/praia-do-amor', '/explore/mares'],
+      /* O Venturi Glamping saiu do /negocio e o sucessor e a /fique (KAN-1111).
+         Fica aqui e nao em duplicatas de proposito: duplicatas fixa /negocio/ nos
+         dois lados, e /negocio/fique responde 404. O slug /fique e o mesmo nos tres
+         idiomas, entao o :lang do flatMap resolve en e es sem entrada extra. */
+      ['/negocio/venturi-glamping', '/fique'],
     ]
 
     return [
