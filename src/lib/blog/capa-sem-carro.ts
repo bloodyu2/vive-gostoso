@@ -8,7 +8,7 @@ const TEXTOS: Record<IdiomaBlog, { titulo: string; subtitulo: string }> = {
   },
   es: {
     titulo: 'São Miguel do Gostoso sin coche: cómo moverse',
-    subtitulo: 'Qué se puede hacer a pie y cuándo vale buggy o coche',
+    subtitulo: 'Qué se puede hacer a pie y cuándo conviene buggy o coche',
   },
   en: {
     titulo: 'São Miguel do Gostoso without a car: how to get around',
