@@ -502,3 +502,8 @@ O texto não promete data nem diz que as plaquinhas "chegam". Se o Victor quiser
 ## Capa própria do post "sem carro": rota /api/og/blog-sem-carro (09/12/2026)
 **Decisão do Victor (caminho B).** A capa do post sai por rota própria, no padrão da tábua de marés, sem upload no Storage: `/api/og/blog-sem-carro?lang=pt|es|en`, 1200x630, fonte padrão do `next/og`. Moldura comum das capas de post em `capaDePost`; textos em `src/lib/blog/capa-sem-carro.ts`. Desenho: trilha pontilhada com quatro paradas e o ponto coral (a curva de maré é só da tábua). Títulos em es e en escritos nesta entrega (o rascunho do SQL só tinha o pt); revisar junto com o texto do post antes de gravar en e es.
 **Ordem obrigatória:** deploy READY na master, depois o INSERT. Antes do deploy a rota responde 404 e a capa do post quebra.
+
+## Guia de IA no limite do provedor e id de evento inválido (13/12/2026, KAN-1149)
+
+- O 429 do Command Code em 13/12 era o limite semanal do plano, que é o mesmo usado fora do site. Retentar não resolve cota, então o guia só tenta de novo quando o `retry-after` é de até 3 s (ou ausente), uma vez. Caso contrário responde 503 `ocupado` com mensagem em português e o widget mostra "Tentar de novo" e "Falar no WhatsApp". Chave e plano não foram trocados.
+- `/en/evento/null` e `/es/evento/null`: nenhuma página publicada gera esse link (816 URLs do sitemap e a agenda conferidas). `getEventForPage` agora devolve 404 para id que não é UUID, sem consultar o banco.
