@@ -7,10 +7,23 @@ import { envelopeDeDado, SISTEMA } from './prompt'
 import type { Mensagem } from './entrada'
 
 export class GuiaIndisponivel extends Error {
-  constructor(mensagem: string) {
+  constructor(mensagem: string, readonly tentarEmSegundos?: number) {
     super(mensagem)
     this.name = 'GuiaIndisponivel'
   }
+}
+
+export type Esperar = (ms: number) => Promise<void>
+
+const dormir: Esperar = (ms) => new Promise((pronto) => setTimeout(pronto, ms))
+
+/** O cabecalho retry-after vem em segundos ou como data; sem ele (ou ilegivel) devolve undefined. */
+function segundosDoRetryAfter(valor: string | null): number | undefined {
+  if (!valor) return undefined
+  const n = Number(valor)
+  if (Number.isFinite(n)) return n >= 0 ? Math.ceil(n) : undefined
+  const data = Date.parse(valor)
+  return Number.isNaN(data) ? undefined : Math.max(0, Math.ceil((data - Date.now()) / 1000))
 }
 
 type MensagemApi =
@@ -28,34 +41,48 @@ export async function conversar(
   executar: Executor,
   config: Pick<ConfigDoGuia, 'base' | 'modelo' | 'chave'>,
   chamar: typeof fetch = fetch,
+  esperar: Esperar = dormir,
 ): Promise<ResultadoDoModelo> {
   if (!config.chave) throw new GuiaIndisponivel('sem_chave')
 
   const conversa: MensagemApi[] = [{ role: 'system', content: SISTEMA }, ...mensagens.map((m) => ({ role: m.role, content: m.content }) as MensagemApi)]
   const slugs = new Set<string>()
+  let tentativasExtras = GUIA.tentativasNo429
 
   for (let rodada = 0; rodada <= GUIA.rodadasDeFerramenta; rodada++) {
     const podeUsarFerramenta = rodada < GUIA.rodadasDeFerramenta
-    const controle = new AbortController()
-    const tempo = setTimeout(() => controle.abort(), GUIA.prazoDoModeloMs)
-    let resposta: Response
-    try {
-      resposta = await chamar(`${config.base}/chat/completions`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${config.chave}` },
-        body: JSON.stringify({
-          model: config.modelo,
-          messages: conversa,
-          max_tokens: GUIA.maxTokensSaida,
-          temperature: 0.3,
-          ...(podeUsarFerramenta ? { tools: DEFINICOES_DE_FERRAMENTA, tool_choice: 'auto' } : {}),
-        }),
-        signal: controle.signal,
-      })
-    } catch {
-      throw new GuiaIndisponivel('rede')
-    } finally {
-      clearTimeout(tempo)
+    const pedir = async (): Promise<Response> => {
+      const controle = new AbortController()
+      const tempo = setTimeout(() => controle.abort(), GUIA.prazoDoModeloMs)
+      try {
+        return await chamar(`${config.base}/chat/completions`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${config.chave}` },
+          body: JSON.stringify({
+            model: config.modelo,
+            messages: conversa,
+            max_tokens: GUIA.maxTokensSaida,
+            temperature: 0.3,
+            ...(podeUsarFerramenta ? { tools: DEFINICOES_DE_FERRAMENTA, tool_choice: 'auto' } : {}),
+          }),
+          signal: controle.signal,
+        })
+      } catch {
+        throw new GuiaIndisponivel('rede')
+      } finally {
+        clearTimeout(tempo)
+      }
+    }
+
+    let resposta = await pedir()
+    while (resposta.status === 429) {
+      const segundos = segundosDoRetryAfter(resposta.headers.get('retry-after'))
+      const espera = segundos === undefined ? GUIA.esperaPadraoNo429Ms : segundos * 1000
+      // cota do dia ou da semana: insistir nao adianta, so atrasa a resposta
+      if (tentativasExtras <= 0 || espera > GUIA.esperaMaxNo429Ms) throw new GuiaIndisponivel('http_429', segundos)
+      tentativasExtras--
+      await esperar(espera)
+      resposta = await pedir()
     }
     if (!resposta.ok) throw new GuiaIndisponivel(`http_${resposta.status}`)
 

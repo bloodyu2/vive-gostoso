@@ -6,8 +6,8 @@ import { classificar, type MotivoDeRecusa } from './filtro'
 import { GUIA, type ConfigDoGuia } from './config'
 import { validarEntrada } from './entrada'
 import { chaveDoVisitante, type Guarda } from './guarda'
-import { conversar, GuiaIndisponivel, type Executor } from './modelo'
-import { MENSAGEM_BLOQUEIO, MENSAGEM_INDISPONIVEL, MENSAGEM_LIMITE, RECUSA_FORA_DO_TEMA, RECUSA_REGRAS, SISTEMA } from './prompt'
+import { conversar, GuiaIndisponivel, type Esperar, type Executor } from './modelo'
+import { MENSAGEM_BLOQUEIO, MENSAGEM_INDISPONIVEL, MENSAGEM_LIMITE, MENSAGEM_OCUPADO, RECUSA_FORA_DO_TEMA, RECUSA_REGRAS, SISTEMA } from './prompt'
 import { limparResposta } from './resposta'
 
 export type EventoDeLog = {
@@ -22,6 +22,7 @@ export type DepsDoGuia = {
   guarda: Guarda
   executor: Executor
   chamar?: typeof fetch
+  esperar?: Esperar
   log?: (e: EventoDeLog) => void
 }
 
@@ -113,7 +114,7 @@ export function criarHandler(deps: DepsDoGuia) {
     }
 
     try {
-      const r = await conversar(entrada.mensagens, deps.executor, config, deps.chamar)
+      const r = await conversar(entrada.mensagens, deps.executor, config, deps.chamar, deps.esperar)
       const final = limparResposta(r.texto, r.slugs, undefined, PROMPT_SEM_RECUSAS)
       if (final.trocada) {
         log({ evento: 'guia_vazamento', visitante, motivo: final.motivoDaTroca ?? 'desconhecido', trecho: mascarar(entrada.ultimaDoUsuario) })
@@ -122,6 +123,9 @@ export function criarHandler(deps: DepsDoGuia) {
       return json({ texto: final.texto, links: final.links, recusado: final.trocada }, 200, cors)
     } catch (e) {
       log({ evento: 'guia_falha', visitante, motivo: e instanceof GuiaIndisponivel ? e.message : 'erro_inesperado' })
+      if (e instanceof GuiaIndisponivel && e.message === 'http_429') {
+        return json({ erro: 'ocupado', mensagem: MENSAGEM_OCUPADO }, 503, { ...cors, 'retry-after': String(e.tentarEmSegundos ?? 60) })
+      }
       return json({ erro: 'indisponivel', mensagem: MENSAGEM_INDISPONIVEL }, 503, cors)
     }
   }

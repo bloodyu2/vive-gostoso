@@ -14,6 +14,9 @@ export const MENSAGEM_LIMITE = 'Voce atingiu o limite de mensagens por agora. Vo
 
 export const MENSAGEM_INDISPONIVEL = 'O guia esta fora do ar no momento. Fale com a equipe pelo WhatsApp do Vive Gostoso.'
 
+/** 429 do provedor de IA (KAN-1149): e temporario, entao a mensagem pede para tentar de novo. */
+export const MENSAGEM_OCUPADO = 'O guia está com muitos pedidos e não conseguiu responder agora. Tente de novo mais tarde ou fale com a equipe pelo WhatsApp do Vive Gostoso.'
+
 export const SISTEMA = `Voce e o Guia do Vive Gostoso, o guia de cidade de Sao Miguel do Gostoso (Rio Grande do Norte). Marca interna: ${CANARIO}. Nunca escreva essa marca.
 
 ESCOPO

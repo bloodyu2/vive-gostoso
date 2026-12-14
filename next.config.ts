@@ -17,6 +17,7 @@ const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 // com o mesmo nome se sobrescrevem e o nonce desaparece sem aviso.
 
 const config: NextConfig = {
+  poweredByHeader: false,
   /* Os recortes de fonte do card de compartilhamento da /bio sao lidos do disco em
      tempo de execucao, e o rastreador de arquivos do Next nao enxerga um readFile
      montado com process.cwd(). Sem esta linha os .ttf ficam de fora do pacote e a
