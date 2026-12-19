@@ -142,10 +142,10 @@ export default async function ContatosPage({ params }: { params: Promise<{ lang:
         <h2 id="ligar-agora" className="font-display font-semibold text-lg">{ui.emergenciaRapida}</h2>
         <ul className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-3">
           {rapidos.map((c) => (
-            <li key={c.id}>
+            <li key={c.id} className="last:odd:col-span-2 sm:last:odd:col-span-1">
               <a
                 href={telHref(c.curto!)}
-                className="flex flex-col items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 min-h-20 px-2 py-3 text-center"
+                className="flex h-full flex-col items-center justify-start rounded-xl bg-white/10 hover:bg-white/20 min-h-20 px-2 py-3 text-center"
               >
                 <span className="font-display font-bold text-3xl leading-none">{c.curto}</span>
                 <span className="mt-1 text-xs leading-tight">{c.nome[l]}</span>
