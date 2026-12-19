@@ -232,7 +232,7 @@ describe('CSV dos contatos', () => {
 
 describe('plaquinha do negocio', () => {
   it('acha o codigo pelo slug do negocio principal', () => {
-    expect(codigosDaPlaquinha('gostoso-expedicoes')).toEqual(['01'])
+    expect(codigosDaPlaquinha('gostoso-beer-taphouse')).toEqual(['01'])
     expect(codigosDaPlaquinha('casa-surya')).toEqual(['11'])
   })
 

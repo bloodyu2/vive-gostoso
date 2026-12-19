@@ -97,24 +97,44 @@ describe('mapa das plaquinhas (04/11/2026)', () => {
     const slugs = codigos.map((c) => PLAQUINHAS[c].slug)
     expect(new Set(slugs).size).toBe(slugs.length)
     expect(slugs).toEqual([
-      'gostoso-expedicoes',
+      'gostoso-beer-taphouse',
       'pousada-parcel-do-gostoso',
-      'casa-gostoso-mar',
+      'espetinho-do-galego',
       'hibyscus-restaurante',
       'casa-reduto-artesanato',
       'cafe-com-biscoitos-damy',
       'pousada-oasis-dos-ventos',
       'o-pico-surf-skate-shop',
       'flor-de-caju',
-      'gostoso-buggy',
+      'gela-gostoso',
       'casa-surya',
       'lokos-por-kite',
     ])
   })
 
-  it('03 e 05 estao invertidos (09/11/2026): a plaquinha fisica da Casa Reduto e a 05, a da Casa Gostoso Mar e a 03', () => {
+  it('a plaquinha fisica da Casa Reduto e a 05 (03 e 05 foram invertidos em 09/11/2026)', () => {
     expect(PLAQUINHAS['05'].slug).toBe('casa-reduto-artesanato')
-    expect(PLAQUINHAS['03'].slug).toBe('casa-gostoso-mar')
+  })
+
+  it('01, 03 e 10 foram realocados em 19/12/2026: Beer Taphouse, Espetinho do Galego e Gela Gostoso, com o Google conferido no Maps', () => {
+    expect(PLAQUINHAS['01'].slug).toBe('gostoso-beer-taphouse')
+    expect(linkDeAvaliacao(PLAQUINHAS['01'])).toBe(
+      'https://search.google.com/local/writereview?placeid=ChIJSbrYv7gNtAcRILZTaeaY5So',
+    )
+    expect(linkDoInstagram(PLAQUINHAS['01'].instagram)).toBe('https://www.instagram.com/gostosobeer.taphouse/')
+    expect(PLAQUINHAS['03'].slug).toBe('espetinho-do-galego')
+    expect(linkDeAvaliacao(PLAQUINHAS['03'])).toBe(
+      'https://search.google.com/local/writereview?placeid=ChIJfbbAWAANtAcR_r_1SGfzjtY',
+    )
+    expect(PLAQUINHAS['10'].slug).toBe('gela-gostoso')
+    expect(linkDeAvaliacao(PLAQUINHAS['10'])).toBe(
+      'https://search.google.com/local/writereview?placeid=ChIJI2bQgZwNtAcRLet06IQ_bg8',
+    )
+  })
+
+  it('os tres negocios que perderam o codigo (Expedicoes, Casa Gostoso Mar, Buggy) nao tem mais plaquinha', () => {
+    const slugs = Object.values(PLAQUINHAS).map((p) => p.slug)
+    for (const antigo of ['gostoso-expedicoes', 'casa-gostoso-mar', 'gostoso-buggy']) expect(slugs).not.toContain(antigo)
   })
 
   it('todo negocio do mapa tem link de avaliacao do Google, sempre de place_id (menos a 12, Lokos por Kite: a ficha dela nao existe no Maps)', () => {
@@ -135,14 +155,6 @@ describe('mapa das plaquinhas (04/11/2026)', () => {
       'https://search.google.com/local/writereview?placeid=ChIJm8qC1zQNtAcRjMEUYljgzUw',
     )
     expect(linkDoInstagram(PLAQUINHAS['09'].instagram)).toBe('https://www.instagram.com/flordecajucafe/')
-  })
-
-  it('o 10 e o Gostoso Buggy, com Instagram que existe (gostosobuggyturismo)', () => {
-    expect(PLAQUINHAS['10'].slug).toBe('gostoso-buggy')
-    expect(linkDoInstagram(PLAQUINHAS['10'].instagram)).toBe('https://www.instagram.com/gostosobuggyturismo/')
-    expect(linkDeAvaliacao(PLAQUINHAS['10'])).toBe(
-      'https://search.google.com/local/writereview?placeid=ChIJ23kqQNUNtAcRkqdHCye6eTM',
-    )
   })
 
   it('o 11 e a Casa Surya (estudio de yoga), com Google da ficha do endereco e Instagram que existe (casasurya.smg)', () => {
