@@ -51,10 +51,18 @@ export interface Plaquinha {
  *  ficha de cada lugar no Google Maps e conferidos abrindo o link de avaliacao: o Google
  *  abre a avaliacao do lugar certo em todos. */
 export const PLAQUINHAS: Record<string, Plaquinha> = {
-  '01': { slug: 'gostoso-expedicoes', placeId: 'ChIJldqjdTYNtAcRdymDC3gymGM', instagram: 'gostosoexpedicoes' },
+  // 01, 03 e 10 realocados em 19/12/2026 (Victor): as tres plaquinhas fisicas (QR /p/01, /p/03 e /p/10) nunca
+  // foram entregues a Gostoso Expedicoes, Casa Gostoso Mar e Gostoso Buggy e estao com o Victor; as plaquinhas sao
+  // emprestadas, entao os codigos foram dados a outros lugares, como no 04 e no 09. Os tres antigos seguem no
+  // Passaporte e em /negocio/<slug>; so perderam o codigo.
+  // 01: Gostoso Beer Taphouse, que aceitou o Passaporte com 10% (KAN-1053): a pagina mostra o convite ate a vantagem
+  // entrar em gostoso_club_partners e passa a mostrar o cupom sozinha. place_id conferido abrindo a ficha no Maps.
+  '01': { slug: 'gostoso-beer-taphouse', placeId: 'ChIJSbrYv7gNtAcRILZTaeaY5So', instagram: 'gostosobeer.taphouse' },
   '02': { slug: 'pousada-parcel-do-gostoso', placeId: 'ChIJuaTOKpUNtAcRa1AsybalEM0' },
-  // 03 e 05 INVERTIDOS em 09/11/2026 (Victor): as plaquinhas fisicas foram entregues trocadas; a da Casa Reduto e a 05 e a da Casa Gostoso Mar e a 03. Nao reimprimir.
-  '03': { slug: 'casa-gostoso-mar', placeId: 'ChIJJ8_sBNUNtAcRKxU6do-yUDE' },
+  // 03 e 05 foram INVERTIDOS em 09/11/2026 (Victor): a plaquinha fisica da Casa Reduto e a 05. Nao reimprimir.
+  // O 03 passou da Casa Gostoso Mar para o Espetinho do Galego em 19/12/2026. Fora do clube: a pagina mostra o
+  // convite discreto ao Passaporte, como no Hibyscus. Sem Instagram (o negocio nao tem perfil cadastrado).
+  '03': { slug: 'espetinho-do-galego', placeId: 'ChIJfbbAWAANtAcR_r_1SGfzjtY' },
   // 04 passou do Jardim do Seridó para o Hibyscus em 28/11/2026 (Victor): a plaquinha do Seridó nunca foi
   // entregue (so 05 a 09 estao em campo) e as plaquinhas sao emprestadas, entao o codigo foi realocado,
   // como foi feito com a Flor de Caju no 09. O Hibyscus recusou o Passaporte por ora (26/10): a pagina
@@ -75,9 +83,9 @@ export const PLAQUINHAS: Record<string, Plaquinha> = {
   // clube: a pagina mostra o convite. Quando ela entrar (linha em gostoso_club_partners), a pagina
   // passa a mostrar a vantagem e o selo sozinha, sem mudar nada aqui.
   '09': { slug: 'flor-de-caju', placeId: 'ChIJm8qC1zQNtAcRjMEUYljgzUw', instagram: 'flordecajucafe' },
-  // Ultimo parceiro da abertura (Victor, 05/11/2026). O banco ainda guarda `gostosobuggy`, perfil que
-  // nao existe; o do negocio e `gostosobuggyturismo`, e o do mapa vale primeiro.
-  '10': { slug: 'gostoso-buggy', placeId: 'ChIJ23kqQNUNtAcRkqdHCye6eTM', instagram: 'gostosobuggyturismo' },
+  // O 10 era do Gostoso Buggy (ultimo parceiro da abertura, 05/11/2026) e passou para a Gela Gostoso, loja de conveniencia na
+  // Av. dos Arrecifes, 1929 (19/12/2026, Victor). O Buggy segue no clube (perfil `gostosobuggyturismo`). Fora do clube, mesmo padrao do 03 e do 04.
+  '10': { slug: 'gela-gostoso', placeId: 'ChIJI2bQgZwNtAcRLet06IQ_bg8' },
   // Estudio de yoga Casa Surya, 11o parceiro (Victor, 07/11/2026). A ficha do Google e a da pousada do
   // mesmo endereco (Rua Ubaia Doce, 04), "Casa Surya hospedagem e autocuidado": o estudio nao tem ficha propria.
   // O place_id foi montado a partir do id da ficha e conferido: o link de avaliacao abre essa ficha.
