@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { MessageCircle, Send, X } from 'lucide-react'
 import { pushDataLayer } from '@/lib/analytics'
+import { OFFICIAL_WHATSAPP } from '@/lib/whatsapp'
 
 type Fala = { role: 'user' | 'assistant'; content: string; links?: { slug: string }[] }
 
@@ -37,6 +38,8 @@ export function GuiaChat() {
   const [texto, setTexto] = useState('')
   const [carregando, setCarregando] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
+  // KAN-1149: o ultimo pedido que falhou por problema passageiro, para o botao "Tentar de novo"
+  const [falhou, setFalhou] = useState<{ corpo: unknown; novas: Fala[] } | null>(null)
   const fim = useRef<HTMLDivElement>(null)
 
   const [dias, setDias] = useState(3)
@@ -62,18 +65,21 @@ export function GuiaChat() {
   async function enviar(corpo: unknown, novas: Fala[]) {
     setCarregando(true)
     setAviso(null)
+    setFalhou(null)
     try {
       const r = await fetch('/api/guia', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
       const dados = (await r.json().catch(() => ({}))) as { texto?: string; links?: { slug: string }[]; mensagem?: string }
       if (!r.ok || !dados.texto) {
-        setAviso(dados.mensagem ?? 'Nao consegui responder agora. Tente de novo em instantes.')
+        setAviso(dados.mensagem ?? 'Não consegui responder agora. Tente de novo em instantes.')
         setFalas(novas)
+        if (r.status >= 500) setFalhou({ corpo, novas })
         return
       }
       setFalas([...novas, { role: 'assistant', content: dados.texto, links: dados.links ?? [] }])
     } catch {
-      setAviso('Sem conexao. Tente de novo em instantes.')
+      setAviso('Sem conexão. Tente de novo em instantes.')
       setFalas(novas)
+      setFalhou({ corpo, novas })
     } finally {
       setCarregando(false)
     }
@@ -154,7 +160,7 @@ export function GuiaChat() {
               </button>
             ))}
             {falas.length > 0 && (
-              <button type="button" onClick={() => { setFalas([]); setAviso(null) }} className="ml-auto text-xs underline opacity-70">
+              <button type="button" onClick={() => { setFalas([]); setAviso(null); setFalhou(null) }} className="ml-auto text-xs underline opacity-70">
                 Nova conversa
               </button>
             )}
@@ -193,6 +199,21 @@ export function GuiaChat() {
                 ))}
                 {carregando && <p className="text-sm opacity-70">Pensando...</p>}
                 {aviso && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{aviso}</p>}
+                {falhou && !carregando && (
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => void enviar(falhou.corpo, falhou.novas)} className="min-h-11 rounded-full bg-teal px-4 text-sm font-semibold text-white">
+                      Tentar de novo
+                    </button>
+                    <a
+                      href={`https://wa.me/${OFFICIAL_WHATSAPP}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center rounded-full border border-teal px-4 text-sm font-semibold text-teal"
+                    >
+                      Falar no WhatsApp
+                    </a>
+                  </div>
+                )}
                 <div ref={fim} />
               </div>
               <form onSubmit={(e) => { e.preventDefault(); void perguntar(texto) }} className="flex items-end gap-2 border-t border-[#E8E4DF] p-3 dark:border-[#2D2D2D]">

@@ -13,6 +13,10 @@ export const GUIA = {
   maxTokensSaida: 600,
   rodadasDeFerramenta: 3,
   prazoDoModeloMs: 20_000,
+  /** 429 do provedor: uma segunda tentativa, só quando a espera é curta (KAN-1149). */
+  tentativasNo429: 1,
+  esperaPadraoNo429Ms: 1500,
+  esperaMaxNo429Ms: 3000,
   maxCharsResposta: 1400,
 } as const
 

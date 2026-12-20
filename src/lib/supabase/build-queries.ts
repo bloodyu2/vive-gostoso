@@ -121,7 +121,11 @@ export async function getBlogPostForPage(slug: string): Promise<BlogPost | null>
   }
 }
 
+/* KAN-1149: a coluna e uuid. Um id como "null" na URL nao chega ao banco: vira 404 direto. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export async function getEventForPage(id: string): Promise<GostosoEvent | null> {
+  if (!UUID.test(id)) return null
   try {
     const client = getBuildClient()
     const { data, error } = await client
