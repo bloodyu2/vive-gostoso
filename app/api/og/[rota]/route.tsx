@@ -178,7 +178,7 @@ async function capaTipograficaDePost(chave: ChaveCapaTipografica, completa: bool
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', marginTop: 'auto' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', fontFamily: 'Fraunces', fontWeight: 700, fontSize: 64, lineHeight: 1.1, letterSpacing: '-0.01em', color: FUNDO }}>
+          <div style={{ display: 'flex', flexDirection: 'column', fontFamily: 'Fraunces', fontWeight: 700, fontSize: capa.tamanho ?? 64, lineHeight: 1.1, letterSpacing: '-0.01em', color: FUNDO }}>
             {palavras.map((linha, i) => (
               <div key={i} style={{ display: 'flex', columnGap: 17 }}>
                 {linha.map((partes, j) => (

@@ -25,6 +25,13 @@ describe('capas tipograficas dos posts de dezembro de 2026', () => {
     expect(capaTipografica('blog-com-criancas', true).titulo).toBe(CAPAS['blog-com-criancas'].padrao.titulo)
   })
 
+  it('bate-volta curto fica em uma linha so (decisao do Blog de 22/12); as demais capas seguem em 64 px', () => {
+    expect(capaTipografica('blog-bate-volta', false).linhas).toEqual(['Bate-volta de São Miguel do Gostoso'])
+    expect(capaTipografica('blog-bate-volta', false).tamanho).toBeLessThan(64)
+    expect(capaTipografica('blog-bate-volta', true).tamanho).toBeUndefined()
+    expect(capaTipografica('blog-com-criancas', false).tamanho).toBeUndefined()
+  })
+
   it('o destaque e uma palavra do titulo e aparece uma vez so', () => {
     for (const c of Object.values(CAPAS)) {
       for (const v of [c.padrao, c.completa].filter((x) => x !== undefined)) {

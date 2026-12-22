@@ -9,6 +9,8 @@ export interface CapaTipografica {
   titulo: string
   /** Quebra de linha desenhada para a capa, so entre palavras; juntas, as linhas refazem o titulo. */
   linhas: string[]
+  /** Corpo do titulo em px (64 por padrao). Titulo curto de uma linha usa menos para caber entre as margens. */
+  tamanho?: number
   /** Palavra do titulo pintada em ocre (uma so). */
   destaque: string
   /** Alt sugerido para a capa, uma linha, sem dado que nao esteja no texto do post. */
@@ -32,7 +34,8 @@ export const CAPAS: Record<ChaveCapaTipografica, { padrao: CapaTipografica; comp
   'blog-bate-volta': {
     padrao: {
       titulo: TITULO_BATE_VOLTA_CURTO,
-      linhas: ['Bate-volta de', 'São Miguel do Gostoso'],
+      linhas: [TITULO_BATE_VOLTA_CURTO],
+      tamanho: 54,
       destaque: 'Bate-volta',
       alt: `Capa do post com o título "${TITULO_BATE_VOLTA_CURTO}" em letras claras sobre fundo verde-azulado, com o logo do Vive Gostoso.`,
     },
