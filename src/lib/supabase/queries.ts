@@ -108,14 +108,15 @@ export async function getEvent(id: string): Promise<GostosoEvent | null> {
 
 // ─── Blog ────────────────────────────────────────────────────────────────────
 
-export async function getBlogPosts(limit = 20): Promise<BlogPost[]> {
+/** Todos os posts publicados, para o /blog linkar cada um no HTML. Sem `content`:
+ *  o cartao nao usa, e com todos os posts ele pesaria na pagina. */
+export async function getBlogPosts(): Promise<BlogPost[]> {
   const supabase = clientePublico()
   const { data, error } = await supabase
     .from('gostoso_blog_posts')
-    .select('id, title, slug, excerpt, cover_url, published_at, tags, author, is_published, faq_jsonld, content, created_at')
+    .select('id, title, slug, excerpt, cover_url, published_at, tags, author, is_published, created_at')
     .eq('is_published', true)
     .order('published_at', { ascending: false })
-    .limit(limit)
   if (error) { console.error('[getBlogPosts]', error.message); return [] }
   return (data ?? []) as BlogPost[]
 }

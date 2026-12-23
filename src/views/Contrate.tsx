@@ -24,9 +24,10 @@ import {
   type ProfessionalCategory,
 } from '@/types/professional'
 import type { Professional } from '@/types/professional'
+import type { ServiceListing } from '@/types/database'
 
 // ── Service companies ──────────────────────────────────────────────────────
-type ServiceCompany = {
+export type ServiceCompany = {
   id: string
   name: string
   slug: string
@@ -36,9 +37,10 @@ type ServiceCompany = {
   category: { name: string } | null
 }
 
-function useServiceCompanies() {
+function useServiceCompanies(initialData?: ServiceCompany[]) {
   return useQuery<ServiceCompany[]>({
     queryKey: ['service-companies'],
+    initialData,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('gostoso_businesses')
@@ -179,6 +181,37 @@ function ServiceCompanyCard({ company }: { company: ServiceCompany }) {
   )
 }
 
+// ── Category filter ────────────────────────────────────────────────────────
+/** Link de verdade para /contrate/{categoria}, para o buscador seguir. O clique
+ *  simples so filtra a lista, como antes; ctrl ou cmd abre a pagina da categoria. */
+function FiltroDeCategoria({ categoria, ativa, onEscolher }: {
+  categoria: ProfessionalCategory
+  ativa: boolean
+  onEscolher: (c: ProfessionalCategory) => void
+}) {
+  const { t } = useTranslation()
+  const lp = useLocalePath()
+  return (
+    <Link
+      href={lp(`/contrate/${categoria}`)}
+      prefetch={false}
+      aria-current={ativa ? 'true' : undefined}
+      onClick={e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return
+        e.preventDefault()
+        onEscolher(categoria)
+      }}
+      className={`inline-flex items-center min-h-11 px-4 rounded-full text-sm font-semibold transition-colors ${
+        ativa
+          ? 'bg-teal text-white'
+          : 'bg-white dark:bg-card border border-[#E8E4DF] dark:border-border-1 text-[#555] dark:text-[#C0BCB8] hover:bg-[#F5F2EE] dark:hover:bg-white/10'
+      }`}
+    >
+      {t(`contrate.categorias.${categoria}`)}
+    </Link>
+  )
+}
+
 // ── Loading spinner ────────────────────────────────────────────────────────
 function Spinner() {
   return (
@@ -189,7 +222,15 @@ function Spinner() {
 }
 
 // ── Main component ─────────────────────────────────────────────────────────
-export default function Contrate({ categoriaInicial }: { categoriaInicial?: ProfessionalCategory } = {}) {
+type ContrateProps = {
+  categoriaInicial?: ProfessionalCategory
+  /** Lidos no servidor, para as listas sairem com link ja no HTML. */
+  profissionais?: Professional[]
+  empresas?: ServiceCompany[]
+  servicos?: ServiceListing[]
+}
+
+export default function Contrate({ categoriaInicial, profissionais, empresas, servicos }: ContrateProps = {}) {
   type Tab = 'empresas' | 'profissionais' | 'vagas'
   const [activeTab, setActiveTab] = useState<Tab>('profissionais')
   const [categoryFilter, setCategoryFilter] = useState<ProfessionalCategory | 'all'>(categoriaInicial ?? 'all')
@@ -199,9 +240,12 @@ export default function Contrate({ categoriaInicial }: { categoriaInicial?: Prof
   const { t } = useTranslation()
   const lp = useLocalePath()
 
-  const { data: professionals = [], isLoading: prosLoading } = useProfessionals(categoryFilter)
-  const { data: services = [], isLoading: servicesLoading } = useServices()
-  const { data: companies = [], isLoading: companiesLoading } = useServiceCompanies()
+  const { data: professionals = [], isLoading: prosLoading } = useProfessionals(
+    categoryFilter,
+    categoryFilter === 'all' ? profissionais : undefined,
+  )
+  const { data: services = [], isLoading: servicesLoading } = useServices(undefined, { initialData: servicos })
+  const { data: companies = [], isLoading: companiesLoading } = useServiceCompanies(empresas)
   const { data: jobs = [], isLoading: jobsLoading } = useJobs()
 
   return (
@@ -276,32 +320,11 @@ export default function Contrate({ categoriaInicial }: { categoriaInicial?: Prof
                       {t(`contrate.grupos.${grupo}`)}
                     </span>
                     {GRUPOS_DE_CATEGORIA[grupo].map(cat => (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setCategoryFilter(cat)}
-                        className={`inline-flex items-center min-h-11 px-4 rounded-full text-sm font-semibold transition-colors ${
-                          categoryFilter === cat
-                            ? 'bg-teal text-white'
-                            : 'bg-white dark:bg-card border border-[#E8E4DF] dark:border-border-1 text-[#555] dark:text-[#C0BCB8] hover:bg-[#F5F2EE] dark:hover:bg-white/10'
-                        }`}
-                      >
-                        {t(`contrate.categorias.${cat}`)}
-                      </button>
+                      <FiltroDeCategoria key={cat} categoria={cat} ativa={categoryFilter === cat} onEscolher={setCategoryFilter} />
                     ))}
                   </div>
                 ))}
-                <button
-                  type="button"
-                  onClick={() => setCategoryFilter('outro')}
-                  className={`inline-flex items-center min-h-11 px-4 rounded-full text-sm font-semibold transition-colors ${
-                    categoryFilter === 'outro'
-                      ? 'bg-teal text-white'
-                      : 'bg-white dark:bg-card border border-[#E8E4DF] dark:border-border-1 text-[#555] dark:text-[#C0BCB8] hover:bg-[#F5F2EE] dark:hover:bg-white/10'
-                  }`}
-                >
-                  {t('contrate.categorias.outro')}
-                </button>
+                <FiltroDeCategoria categoria="outro" ativa={categoryFilter === 'outro'} onEscolher={setCategoryFilter} />
               </div>
               <button
                 type="button"
@@ -350,8 +373,9 @@ export default function Contrate({ categoriaInicial }: { categoriaInicial?: Prof
         )}
 
         {/* ── Empresas ── */}
-        {activeTab === 'empresas' && (
-          companiesLoading ? <Spinner /> : companies.length === 0 ? (
+        {/* Fica no HTML mesmo com a aba fechada, para os links existirem. */}
+        <div hidden={activeTab !== 'empresas'}>
+          {companiesLoading ? <Spinner /> : companies.length === 0 ? (
             <div className="text-center py-16">
               <Building2 className="w-10 h-10 text-[#E8E4DF] mx-auto mb-3" />
               <p className="text-sm text-fg-3-texto">{t('contrate.sem_empresas')}</p>
@@ -360,8 +384,8 @@ export default function Contrate({ categoriaInicial }: { categoriaInicial?: Prof
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {companies.map((c, i) => <BlurFade key={c.id} delay={(i % 4) * 70} className="h-full"><ServiceCompanyCard company={c} /></BlurFade>)}
             </div>
-          )
-        )}
+          )}
+        </div>
 
         {/* ── Vagas ── */}
         {activeTab === 'vagas' && (

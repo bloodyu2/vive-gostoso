@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import { buildPageMetadata, urlDaRota, type Locale } from '@/lib/page-metadata'
 import { clientePublico } from '@/lib/supabase/publico'
 import { itemListSchema, localizedUrl } from '@/lib/seo'
-import Contrate from '@/views/Contrate'
+import Contrate, { type ServiceCompany } from '@/views/Contrate'
+import { getServices } from '@/lib/supabase/queries'
+import type { Professional } from '@/types/professional'
 import { safeJsonLd } from '@/lib/json-ld'
 
 export const revalidate = 1800
@@ -14,13 +16,28 @@ export async function generateMetadata(
   return buildPageMetadata('contrate', lang as Locale)
 }
 
-async function getPublishedProfessionals() {
+/* Mesmas consultas de src/views/Contrate.tsx: o que o servidor entrega vira o
+   `initialData` delas. */
+async function getPublishedProfessionals(): Promise<Professional[]> {
   const supabase = clientePublico()
   const { data } = await supabase
     .from('gostoso_professionals')
-    .select('display_name, slug')
+    .select('*')
     .eq('is_published', true)
-  return data ?? []
+    .order('rating_avg', { ascending: false })
+    .order('created_at', { ascending: false })
+  return (data ?? []) as Professional[]
+}
+
+async function getServiceCompanies(): Promise<ServiceCompany[]> {
+  const supabase = clientePublico()
+  const { data } = await supabase
+    .from('gostoso_businesses')
+    .select('id, name, slug, description, whatsapp, business_type, category:gostoso_categories(name)')
+    .eq('business_type', 'service_company')
+    .eq('is_published', true)
+    .order('display_order', { ascending: true })
+  return (data ?? []) as unknown as ServiceCompany[]
 }
 
 export default async function ContratePage(
@@ -28,7 +45,11 @@ export default async function ContratePage(
 ) {
   const { lang } = await params
   const locale = lang as Locale
-  const professionals = await getPublishedProfessionals()
+  const [professionals, companies, services] = await Promise.all([
+    getPublishedProfessionals(),
+    getServiceCompanies(),
+    getServices(),
+  ])
   const jsonLd = itemListSchema({
     name: 'Profissionais e prestadores de servico em Sao Miguel do Gostoso',
     description: 'Profissionais autonomos e empresas de servico disponiveis para contratar em Sao Miguel do Gostoso, RN.',
@@ -44,7 +65,7 @@ export default async function ContratePage(
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <Contrate />
+      <Contrate profissionais={professionals} empresas={companies} servicos={services} />
     </>
   )
 }
