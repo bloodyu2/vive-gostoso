@@ -15,7 +15,7 @@ export function useProfessionals(category?: ProfessionalCategory | 'all', initia
   return useQuery<Professional[]>({
     queryKey: ['professionals', category ?? 'all'],
     initialData,
-    // O HTML do servidor tem cache (ISR): entra como velho para a consulta rodar de novo.
+    // O dado do servidor pode vir do cache (5 min): entra como velho para a consulta rodar de novo.
     initialDataUpdatedAt: 0,
     queryFn: async () => {
       let q = supabase
