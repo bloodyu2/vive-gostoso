@@ -7,8 +7,14 @@ const grupos = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/blog-tra
 const B = 'https://www.vivegostoso.com.br'
 
 describe('sitemap do blog com traducoes', () => {
-  it('post sem grupo devolve null (segue urlGroup)', () => {
-    expect(entradaSitemapDoPost('sao-miguel-gostoso-ou-pipa', grupos, B)).toBeNull()
+  it('post so em portugues (sem grupo) emite uma URL so, em pt, com hreflang pt-BR e x-default e sem en nem es', () => {
+    const e = entradaSitemapDoPost('sao-miguel-do-gostoso-com-criancas', grupos, B)!
+    expect(e.loc).toBe(`${B}/blog/sao-miguel-do-gostoso-com-criancas`)
+    expect(e.alternates).toEqual([
+      { hreflang: 'pt-BR', href: `${B}/blog/sao-miguel-do-gostoso-com-criancas` },
+      { hreflang: 'x-default', href: `${B}/blog/sao-miguel-do-gostoso-com-criancas` },
+    ])
+    expect(JSON.stringify(e)).not.toMatch(/\/(en|es)\/blog/)
   })
 
   it('post de grupo emite so a URL do proprio idioma, com hreflang do grupo', () => {
