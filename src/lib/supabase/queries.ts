@@ -8,6 +8,7 @@ import { redirect } from 'next/navigation'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { indexarParametros, type Parametro } from '@/lib/parametros'
 import type { Business, GostosoEvent, FundEntry, ServiceListing, JobListing, BlogPost } from '@/types/database'
+import { negocioAposentado } from '@/lib/enderecos-aposentados'
 import { PUBLIC_BUSINESS_COLUMNS_WITH_CATEGORY } from '@/lib/supabase/business-columns'
 
 // ─── Businesses ──────────────────────────────────────────────────────────────
@@ -39,7 +40,7 @@ export async function getBusinessesByVerb(verb: string): Promise<Business[]> {
     .order('display_order', { ascending: true })
 
   if (error) { console.error('[getBusinessesByVerb] businesses', error.message); return [] }
-  return (data ?? []) as unknown as Business[]
+  return ((data ?? []) as unknown as Business[]).filter(b => !negocioAposentado(b.slug))
 }
 
 export async function getBusinessSlugs(limit = 50): Promise<string[]> {

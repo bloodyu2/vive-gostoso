@@ -12,6 +12,7 @@ import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { paginasEstaticas } from './paginas-sitemap.mjs'
 import { entradaSitemapDoPost } from './blog-traducoes.mjs'
+import { enderecoNoSitemap } from './sitemap-regras.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
@@ -172,7 +173,8 @@ async function main() {
 
   if (SUPABASE_AVAILABLE) {
     // 1. Businesses
-    businesses = await fetchRows('gostoso_businesses', 'slug')
+    businesses = (await fetchRows('gostoso_businesses', 'slug'))
+      .filter(b => enderecoNoSitemap('negocio', b.slug))
     console.log(`  → ${businesses.length} businesses`)
 
     // 2. Published blog posts
@@ -181,6 +183,7 @@ async function main() {
       'slug,published_at',
       '&is_published=eq.true'
     )
+    posts = posts.filter(p => enderecoNoSitemap('blog', p.slug))
     console.log(`  → ${posts.length} blog posts`)
 
     // 3. Active events (keyed by UUID, no slug)

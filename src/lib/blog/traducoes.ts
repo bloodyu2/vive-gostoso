@@ -1,4 +1,5 @@
 import grupos from '@/data/blog-traducoes.json'
+import { postAposentado } from '@/lib/enderecos-aposentados'
 
 export type IdiomaBlog = 'pt' | 'es' | 'en'
 type Grupo = Record<IdiomaBlog, string>
@@ -22,8 +23,10 @@ export function slugNoIdioma(slug: string, lang: IdiomaBlog): string {
   return grupoDoSlug(slug)?.[lang] ?? slug
 }
 
-/** Post sem grupo aparece em todos os idiomas; post de grupo so no seu. */
+/** Post sem grupo aparece em todos os idiomas; post de grupo so no seu.
+ *  Post aposentado (301 para o sucessor) nao aparece em lista nenhuma. */
 export function visivelNoIdioma(slug: string, lang: IdiomaBlog): boolean {
+  if (postAposentado(slug)) return false
   const idioma = idiomaDoSlug(slug)
   return idioma === null || idioma === lang
 }

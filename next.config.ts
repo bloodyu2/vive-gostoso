@@ -2,6 +2,7 @@
 import type { NextConfig } from 'next'
 import withPWA from '@ducanh2912/next-pwa'
 import createNextIntlPlugin from 'next-intl/plugin'
+import enderecosAposentados from './src/data/enderecos-aposentados.json'
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 
@@ -149,6 +150,9 @@ const config: NextConfig = {
     ]
 
     return [
+      /* Posts e fichas que sairam do ar (src/data/enderecos-aposentados.json). Sao 301
+         e nao 308 porque o pedido de SEO de 23/12/2026 pede 301. */
+      ...enderecosAposentados.map(({ de, para }) => ({ source: de, destination: para, statusCode: 301 as const })),
       ...duplicatas.flatMap(([de, para]) => [
         { source: `/negocio/${de}`, destination: `/negocio/${para}`, permanent: true },
         {

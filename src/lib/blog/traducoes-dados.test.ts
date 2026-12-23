@@ -23,14 +23,16 @@ describe('dados de traducao do blog', () => {
     expect(new Set(todos).size).toBe(todos.length)
   })
 
-  it('o trio do Reveillon esta registrado e so aparece no proprio idioma', () => {
+  it('o trio do Reveillon de 2026 esta registrado e fora das listas', () => {
     const pt = 'reveillon-sao-miguel-do-gostoso-2026'
     const es = 'nochevieja-sao-miguel-do-gostoso-2026'
     const en = 'new-years-eve-sao-miguel-do-gostoso-2026'
     expect(GRUPOS.some((g) => g.pt === pt && g.es === es && g.en === en)).toBe(true)
-    expect(visivelNoIdioma(pt, 'pt')).toBe(true)
-    expect(visivelNoIdioma(es, 'pt')).toBe(false)
-    expect(visivelNoIdioma(en, 'pt')).toBe(false)
+    // 23/12/2026: o trio de 2026 foi aposentado (301 para o de 2027) e saiu das listas.
+    // O grupo fica registrado: sem ele o seletor de idioma perde o par do 2026.
+    expect(visivelNoIdioma(pt, 'pt')).toBe(false)
+    expect(visivelNoIdioma(es, 'es')).toBe(false)
+    expect(visivelNoIdioma(en, 'en')).toBe(false)
   })
 
   it('o guia dos reveillons de 2027 esta registrado e so aparece no proprio idioma', () => {
