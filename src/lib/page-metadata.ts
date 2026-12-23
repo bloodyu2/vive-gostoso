@@ -31,6 +31,7 @@ const CAMINHOS: Record<RotaPublica, string> = {
   mares: '/explore/mares',
   mapa: '/explore/mapa',
   contatos: '/contatos',
+  transfer: '/transfer',
 }
 
 const PREFIXO: Record<Locale, string> = { pt: '', en: '/en', es: '/es' }
