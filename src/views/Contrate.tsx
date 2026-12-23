@@ -230,7 +230,7 @@ type ContrateProps = {
   servicos?: ServiceListing[]
 }
 
-export default function Contrate({ categoriaInicial, profissionais, empresas, servicos }: ContrateProps = {}) {
+export default function Contrate({ categoriaInicial, profissionais, empresas, servicos }: ContrateProps) {
   type Tab = 'empresas' | 'profissionais' | 'vagas'
   const [activeTab, setActiveTab] = useState<Tab>('profissionais')
   const [categoryFilter, setCategoryFilter] = useState<ProfessionalCategory | 'all'>(categoriaInicial ?? 'all')
