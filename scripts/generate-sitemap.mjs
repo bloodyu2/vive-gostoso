@@ -12,7 +12,7 @@ import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { paginasEstaticas } from './paginas-sitemap.mjs'
 import { entradaSitemapDoPost } from './blog-traducoes.mjs'
-import { enderecoNoSitemap } from './sitemap-regras.mjs'
+import { dataDeAtualizacao, enderecoNoSitemap } from './sitemap-regras.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
@@ -173,7 +173,7 @@ async function main() {
 
   if (SUPABASE_AVAILABLE) {
     // 1. Businesses
-    businesses = (await fetchRows('gostoso_businesses', 'slug'))
+    businesses = (await fetchRows('gostoso_businesses', 'slug,updated_at'))
       .filter(b => enderecoNoSitemap('negocio', b.slug))
     console.log(`  → ${businesses.length} businesses`)
 
@@ -189,7 +189,7 @@ async function main() {
     // 3. Active events (keyed by UUID, no slug)
     events = await fetchRows(
       'gostoso_events',
-      'id,starts_at',
+      'id,created_at',
       '&active=eq.true'
     )
     console.log(`  → ${events.length} events`)
@@ -197,6 +197,7 @@ async function main() {
     console.log('  → Skipping DB queries (Supabase env vars not set)')
   }
 
+  const today = new Date().toISOString().slice(0, 10)
   const sections = []
 
   // Static pages
@@ -215,7 +216,7 @@ async function main() {
   sections.push('\n  <!-- ===== Business pages ===== -->')
   for (const b of businesses) {
     if (!b.slug) continue
-    sections.push(urlGroup(`/negocio/${b.slug}`, 'weekly', '0.8'))
+    sections.push(urlGroup(`/negocio/${b.slug}`, 'weekly', '0.8', dataDeAtualizacao(b.updated_at, today)))
   }
 
   // Blog posts
@@ -223,7 +224,8 @@ async function main() {
     sections.push('\n  <!-- ===== Blog posts ===== -->')
     for (const p of posts) {
       if (!p.slug) continue
-      const date = p.published_at ? p.published_at.slice(0, 10) : ''
+      // O post nao tem data de atualizacao no banco: vale a de publicacao.
+      const date = dataDeAtualizacao(p.published_at, today)
       const traduzida = entradaSitemapDoPost(p.slug, BLOG_TRADUCOES, BASE_URL)
       sections.push(
         traduzida
@@ -238,12 +240,12 @@ async function main() {
     sections.push('\n  <!-- ===== Events ===== -->')
     for (const e of events) {
       if (!e.id) continue
-      const date = e.starts_at ? e.starts_at.slice(0, 10) : ''
+      // Data do registro, nunca a do evento (starts_at pode ser no futuro).
+      const date = dataDeAtualizacao(e.created_at, today)
       sections.push(urlGroup(`/evento/${e.id}`, 'weekly', '0.7', date))
     }
   }
 
-  const today = new Date().toISOString().slice(0, 10)
   const totalUrls =
     STATIC_PAGES.length * 3 +
     CONTRATE_CATEGORIAS.length * 3 +

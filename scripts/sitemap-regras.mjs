@@ -15,3 +15,10 @@ const APOSENTADOS = new Set(
 export function enderecoNoSitemap(secao, slug) {
   return !['', '/en', '/es'].some(prefixo => APOSENTADOS.has(`${prefixo}/${secao}/${slug}`))
 }
+
+/** lastmod a partir da data de atualizacao do registro. Sem data conhecida, ou
+ *  com data depois do dia da geracao, devolve '' (a URL sai sem lastmod). */
+export function dataDeAtualizacao(iso, hoje) {
+  const dia = typeof iso === 'string' ? iso.slice(0, 10) : ''
+  return dia && dia <= hoje ? dia : ''
+}
