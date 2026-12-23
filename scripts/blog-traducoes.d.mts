@@ -3,4 +3,5 @@ export function entradaSitemapDoPost(
   slug: string,
   grupos: GrupoTraducao[],
   baseUrl: string,
-): { loc: string; alternates: Array<{ hreflang: string; href: string }> } | null
+): { loc: string; alternates: Array<{ hreflang: string; href: string }> }
+export function slugsSuspeitosDeNaoPt(slugs: string[], grupos: GrupoTraducao[]): string[]

@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import pt from '@/locales/pt.json'
 import en from '@/locales/en.json'
@@ -7,6 +9,7 @@ import { PONTOS_MAPA } from '@/data/pontos-mapa'
 import { ITENS_VITRINE, textosVitrine } from '@/lib/explore/vitrine'
 import { textosCapaMares } from '@/lib/blog/capa-mares'
 import { textosCapaSemCarro } from '@/lib/blog/capa-sem-carro'
+import { capaTipografica, ehChaveCapaTipografica, palavrasDaCapa, type ChaveCapaTipografica } from '@/lib/blog/capa-tipografica'
 
 /* Imagem de compartilhamento da home, do Explore e capa do post da tabua (1200x630). Fica numa rota de
    API, e nao num opengraph-image.tsx, porque o arquivo de metadados vale para
@@ -24,8 +27,10 @@ const ROTAS = ['home', 'explore', 'blog-mares', 'blog-sem-carro']
 
 export async function GET(request: Request, { params }: { params: Promise<{ rota: string }> }) {
   const { rota } = await params
-  if (!ROTAS.includes(rota)) return new Response('Not found', { status: 404 })
-  const bruto = new URL(request.url).searchParams.get('lang')
+  if (!ROTAS.includes(rota) && !ehChaveCapaTipografica(rota)) return new Response('Not found', { status: 404 })
+  const busca = new URL(request.url).searchParams
+  if (ehChaveCapaTipografica(rota)) return capaTipograficaDePost(rota, busca.get('versao') === 'completa')
+  const bruto = busca.get('lang')
   const lang = bruto === 'en' || bruto === 'es' ? bruto : 'pt'
   if (rota === 'blog-mares') return capaMares(lang)
   if (rota === 'blog-sem-carro') return capaSemCarro(lang)
@@ -138,5 +143,66 @@ function capaSemCarro(lang: 'pt' | 'es' | 'en') {
       ))}
       <circle cx={px} cy={py} r={14} fill={CORAL} stroke={FUNDO} strokeWidth={5} />
     </svg>,
+  )
+}
+
+/* Capas tipograficas dos posts de dezembro de 2026 (sem foto): fundo teal escuro, titulo em Fraunces creme com uma
+   palavra em ocre, logo oficial em pilula creme no canto superior esquerdo, selo coral e dominio em Jakarta.
+   Titulo em linhas desenhadas em capa-tipografica.ts: a quebra so acontece entre palavras. Margem de 80 px em cima e embaixo e de 112 px nas laterais: o card do blog (PostCard, 16:10, object-cover) corta 96 px de cada lado de uma imagem 1200x630.
+   Contrastes medidos: creme sobre teal 6,79:1; ocre sobre teal 3,45:1 (texto grande, minimo 3:1); tinta sobre coral 4,72:1.
+   Fontes e logo sao arquivos locais (o gerador nao enxerga o Google Fonts); o tracing esta em next.config.ts. */
+const TEAL_ESCURO = '#085E5E'
+const OCRE = '#E8A04E'
+
+async function capaTipograficaDePost(chave: ChaveCapaTipografica, completa: boolean) {
+  const capa = capaTipografica(chave, completa)
+  const pasta = join(process.cwd(), 'src', 'assets', 'fonts', 'blog')
+  const [fraunces, jakarta500, jakarta700, logo] = await Promise.all([
+    readFile(join(pasta, 'Fraunces-700.ttf')),
+    readFile(join(pasta, 'Jakarta-500.ttf')),
+    readFile(join(pasta, 'Jakarta-700.ttf')),
+    readFile(join(process.cwd(), 'public', 'brand', 'wordmark-horizontal.png')),
+  ])
+  const logoSrc = `data:image/png;base64,${logo.toString('base64')}`
+  const palavras = palavrasDaCapa(capa)
+  return new ImageResponse(
+    (
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: TEAL_ESCURO, padding: '80px 112px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', backgroundColor: FUNDO, borderRadius: 999, padding: '10px 28px' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logoSrc} width={208} height={64} alt="" />
+          </div>
+          <div style={{ display: 'flex', fontFamily: 'Jakarta', fontWeight: 700, fontSize: 22, letterSpacing: '0.14em', color: TINTA, backgroundColor: CORAL, borderRadius: 999, padding: '10px 26px' }}>
+            BLOG
+          </div>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 'auto' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', fontFamily: 'Fraunces', fontWeight: 700, fontSize: capa.tamanho ?? 64, lineHeight: 1.1, letterSpacing: '-0.01em', color: FUNDO }}>
+            {palavras.map((linha, i) => (
+              <div key={i} style={{ display: 'flex', columnGap: 17 }}>
+                {linha.map((partes, j) => (
+                  <div key={j} style={{ display: 'flex' }}>
+                    {partes.map((p, k) => (
+                      <span key={k} style={{ color: p.destaque ? OCRE : FUNDO }}>{p.texto}</span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', fontFamily: 'Jakarta', fontWeight: 500, fontSize: 26, color: FUNDO, marginTop: 28 }}>vivegostoso.com.br/blog</div>
+        </div>
+      </div>
+    ),
+    {
+      width: 1200,
+      height: 630,
+      fonts: [
+        { name: 'Fraunces', data: fraunces, style: 'normal', weight: 700 },
+        { name: 'Jakarta', data: jakarta500, style: 'normal', weight: 500 },
+        { name: 'Jakarta', data: jakarta700, style: 'normal', weight: 700 },
+      ],
+    },
   )
 }

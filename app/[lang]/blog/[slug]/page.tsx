@@ -9,6 +9,7 @@ import {
   idiomaDoSlug,
   inLanguageDoPost,
   slugNoIdioma,
+  soEmPortugues,
   urlDoPost,
   visivelNoIdioma,
   type IdiomaBlog,
@@ -39,7 +40,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const baseUrl = 'https://www.vivegostoso.com.br'
   const idioma = normalizarLang(lang)
-  const canonical = urlDoPost(slugNoIdioma(slug, idioma), idioma)
+  // Post sem traducao so existe em portugues: o canonical e sempre a pagina em pt.
+  const idiomaCanonico = soEmPortugues(slug) ? 'pt' : idioma
+  const canonical = urlDoPost(slugNoIdioma(slug, idiomaCanonico), idiomaCanonico)
   const description = post.excerpt ?? `${post.title} no blog do Vive Gostoso.`
   const image = post.cover_url ?? `${baseUrl}/og-image.png`
 
@@ -76,8 +79,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPostRoute({ params }: Props) {
   const { slug, lang } = await params
   const idioma = normalizarLang(lang)
+  // Post escrito so em portugues nao tem pagina em en nem em es: quem chegar por la vai para a de pt.
+  if (soEmPortugues(slug) && idioma !== 'pt') permanentRedirect(`/blog/${slug}`)
   const idiomaDoPost = idiomaDoSlug(slug)
-  if (idiomaDoPost !== null && idiomaDoPost !== idioma) {
+  if (idiomaDoPost !== idioma) {
     const destino = slugNoIdioma(slug, idioma)
     permanentRedirect(`${idioma === 'pt' ? '' : '/' + idioma}/blog/${destino}`)
   }
