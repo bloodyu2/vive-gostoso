@@ -36,4 +36,16 @@ describe('enderecos aposentados', () => {
     expect(negocioAposentado('o-jardim-do-serido')).toBe(true)
     expect(negocioAposentado('serido-praia')).toBe(false)
   })
+
+  it('os enderecos /en e /es do cadastro levam para /cadastre', async () => {
+    const redirects = await config.redirects!()
+    expect(redirects.find((r) => r.source === '/:lang(en|es)/cadastre')).toMatchObject({
+      destination: '/cadastre',
+      statusCode: 301,
+    })
+    expect(redirects.find((r) => r.source === '/:lang(en|es)/cadastre/:path*')).toMatchObject({
+      destination: '/cadastre/:path*',
+      statusCode: 301,
+    })
+  })
 })

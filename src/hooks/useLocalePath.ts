@@ -3,6 +3,17 @@ import { usePathname } from 'next/navigation'
 type Locale = 'pt' | 'en' | 'es'
 const LOCALES: Locale[] = ['en', 'es']
 
+/** Caminho no idioma pedido. A area de cadastro (/cadastre) nao tem rota com
+ *  prefixo: /en/cadastre dava 404, entao ela sai sempre sem prefixo. */
+export function caminhoNoIdioma(path: string, idioma: Locale): string {
+  if (idioma === 'pt' || /^\/cadastre(?=$|[/?#])/.test(path)) return path
+  // Normalise: strip any leading locale prefix the path already has
+  const cleaned = path.startsWith(`/${idioma}`)
+    ? path.slice(`/${idioma}`.length) || '/'
+    : path
+  return `/${idioma}${cleaned === '/' ? '' : cleaned}`
+}
+
 /**
  * Returns a function that converts any absolute path to a locale-prefixed path.
  * PT (default) has no prefix: `/come`
@@ -11,17 +22,10 @@ const LOCALES: Locale[] = ['en', 'es']
  */
 export function useLocalePath() {
   const pathname = usePathname() ?? '/'
-  const segments = pathname.split('/')
-  const firstSeg = segments[1] as Locale
-  const currentLocale: Locale = LOCALES.includes(firstSeg) ? firstSeg : 'pt'
+  const currentLocale = localeFromPath(pathname)
 
   return function localePath(path: string): string {
-    if (currentLocale === 'pt') return path
-    // Normalise: strip any leading locale prefix the path already has
-    const cleaned = path.startsWith(`/${currentLocale}`)
-      ? path.slice(`/${currentLocale}`.length) || '/'
-      : path
-    return `/${currentLocale}${cleaned === '/' ? '' : cleaned}`
+    return caminhoNoIdioma(path, currentLocale)
   }
 }
 

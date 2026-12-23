@@ -153,6 +153,9 @@ const config: NextConfig = {
       /* Posts e fichas que sairam do ar (src/data/enderecos-aposentados.json). Sao 301
          e nao 308 porque o pedido de SEO de 23/12/2026 pede 301. */
       ...enderecosAposentados.map(({ de, para }) => ({ source: de, destination: para, statusCode: 301 as const })),
+      /* A area de cadastro nao tem prefixo de idioma: /en/cadastre e /es/cadastre davam 404. */
+      { source: '/:lang(en|es)/cadastre', destination: '/cadastre', statusCode: 301 as const },
+      { source: '/:lang(en|es)/cadastre/:path*', destination: '/cadastre/:path*', statusCode: 301 as const },
       ...duplicatas.flatMap(([de, para]) => [
         { source: `/negocio/${de}`, destination: `/negocio/${para}`, permanent: true },
         {
