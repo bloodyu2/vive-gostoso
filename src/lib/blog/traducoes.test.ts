@@ -6,20 +6,22 @@ import {
   urlDoPost,
   alternatesDoPost,
   inLanguageDoPost,
+  soEmPortugues,
 } from './traducoes'
 
 const B = 'https://www.vivegostoso.com.br'
 const PT = 'tabua-de-mares-sao-miguel-do-gostoso'
 const ES = 'tabla-de-mareas-sao-miguel-do-gostoso'
 const EN = 'tide-table-sao-miguel-do-gostoso'
-const SOLTO = 'sao-miguel-gostoso-ou-pipa'
+/** Post escrito so em portugues: nao esta em nenhum grupo de src/data/blog-traducoes.json. */
+const SOLTO = 'sao-miguel-do-gostoso-com-criancas'
 
 describe('traducoes do blog', () => {
   it('idiomaDoSlug', () => {
     expect(idiomaDoSlug(PT)).toBe('pt')
     expect(idiomaDoSlug(ES)).toBe('es')
     expect(idiomaDoSlug(EN)).toBe('en')
-    expect(idiomaDoSlug(SOLTO)).toBeNull()
+    expect(idiomaDoSlug(SOLTO)).toBe('pt')
   })
 
   it('slugNoIdioma', () => {
@@ -34,7 +36,10 @@ describe('traducoes do blog', () => {
     expect(visivelNoIdioma(PT, 'en')).toBe(false)
     expect(visivelNoIdioma(EN, 'en')).toBe(true)
     expect(visivelNoIdioma(ES, 'pt')).toBe(false)
-    for (const l of ['pt', 'en', 'es'] as const) expect(visivelNoIdioma(SOLTO, l)).toBe(true)
+    // post sem grupo foi escrito so em portugues: aparece so em pt
+    expect(visivelNoIdioma(SOLTO, 'pt')).toBe(true)
+    expect(visivelNoIdioma(SOLTO, 'en')).toBe(false)
+    expect(visivelNoIdioma(SOLTO, 'es')).toBe(false)
   })
 
   it('urlDoPost com prefixo', () => {
@@ -55,20 +60,24 @@ describe('traducoes do blog', () => {
     expect(alternatesDoPost(ES)).toEqual(esperado)
   })
 
-  it('alternatesDoPost sem grupo mantem o mesmo slug', () => {
+  it('alternatesDoPost de post so em portugues traz so pt-BR e x-default, sem en nem es', () => {
     expect(alternatesDoPost(SOLTO)).toEqual({
       'pt-BR': `${B}/blog/${SOLTO}`,
-      en: `${B}/en/blog/${SOLTO}`,
-      es: `${B}/es/blog/${SOLTO}`,
       'x-default': `${B}/blog/${SOLTO}`,
     })
+  })
+
+  it('soEmPortugues: so o post fora de grupo', () => {
+    expect(soEmPortugues(SOLTO)).toBe(true)
+    for (const s of [PT, ES, EN]) expect(soEmPortugues(s)).toBe(false)
   })
 
   it('inLanguageDoPost', () => {
     expect(inLanguageDoPost(PT, 'pt')).toBe('pt-BR')
     expect(inLanguageDoPost(EN, 'en')).toBe('en')
     expect(inLanguageDoPost(ES, 'es')).toBe('es')
-    expect(inLanguageDoPost(SOLTO, 'en')).toBe('en')
+    // post so em portugues e pt-BR mesmo se alguem pedir o idioma errado
+    expect(inLanguageDoPost(SOLTO, 'en')).toBe('pt-BR')
   })
 })
 

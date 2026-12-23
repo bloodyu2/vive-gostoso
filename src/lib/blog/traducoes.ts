@@ -10,11 +10,16 @@ function grupoDoSlug(slug: string): Grupo | undefined {
   return GRUPOS.find((g) => g.pt === slug || g.es === slug || g.en === slug)
 }
 
-/** Idioma do slug dentro do seu grupo; null quando o post nao tem grupo. */
-export function idiomaDoSlug(slug: string): IdiomaBlog | null {
+/** Post sem grupo de traducao foi escrito so em portugues (regra de 23/12/2026). */
+export function soEmPortugues(slug: string): boolean {
+  return grupoDoSlug(slug) === undefined
+}
+
+/** Idioma do slug dentro do seu grupo; post sem grupo e sempre 'pt'. */
+export function idiomaDoSlug(slug: string): IdiomaBlog {
   const g = grupoDoSlug(slug)
-  if (!g) return null
-  return (['pt', 'es', 'en'] as const).find((l) => g[l] === slug) ?? null
+  if (!g) return 'pt'
+  return (['pt', 'es', 'en'] as const).find((l) => g[l] === slug) ?? 'pt'
 }
 
 /** Slug do mesmo post no idioma pedido; post sem grupo devolve o proprio slug. */
@@ -22,10 +27,9 @@ export function slugNoIdioma(slug: string, lang: IdiomaBlog): string {
   return grupoDoSlug(slug)?.[lang] ?? slug
 }
 
-/** Post sem grupo aparece em todos os idiomas; post de grupo so no seu. */
+/** Post de grupo so aparece no idioma do seu slug; post sem grupo foi escrito so em portugues e so aparece em pt. */
 export function visivelNoIdioma(slug: string, lang: IdiomaBlog): boolean {
-  const idioma = idiomaDoSlug(slug)
-  return idioma === null || idioma === lang
+  return idiomaDoSlug(slug) === lang
 }
 
 export function urlDoPost(slug: string, lang: IdiomaBlog): string {
@@ -33,8 +37,10 @@ export function urlDoPost(slug: string, lang: IdiomaBlog): string {
   return `${BASE_URL}${prefixo}/blog/${slug}`
 }
 
-export function alternatesDoPost(slug: string): Record<'pt-BR' | 'en' | 'es' | 'x-default', string> {
+/** hreflang do post: grupo traz os tres idiomas; post so em portugues traz so pt-BR e x-default (sem en nem es). */
+export function alternatesDoPost(slug: string): Partial<Record<'pt-BR' | 'en' | 'es' | 'x-default', string>> {
   const pt = urlDoPost(slugNoIdioma(slug, 'pt'), 'pt')
+  if (soEmPortugues(slug)) return { 'pt-BR': pt, 'x-default': pt }
   return {
     'pt-BR': pt,
     en: urlDoPost(slugNoIdioma(slug, 'en'), 'en'),
@@ -44,7 +50,7 @@ export function alternatesDoPost(slug: string): Record<'pt-BR' | 'en' | 'es' | '
 }
 
 export function inLanguageDoPost(slug: string, lang: IdiomaBlog): 'pt-BR' | 'en' | 'es' {
-  const idioma = idiomaDoSlug(slug) ?? lang
+  const idioma = idiomaDoSlug(slug)
   return idioma === 'pt' ? 'pt-BR' : idioma
 }
 
