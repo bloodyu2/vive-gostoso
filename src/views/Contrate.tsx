@@ -41,6 +41,7 @@ function useServiceCompanies(initialData?: ServiceCompany[]) {
   return useQuery<ServiceCompany[]>({
     queryKey: ['service-companies'],
     initialData,
+    initialDataUpdatedAt: 0,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('gostoso_businesses')
@@ -244,7 +245,7 @@ export default function Contrate({ categoriaInicial, profissionais, empresas, se
     categoryFilter,
     categoryFilter === 'all' ? profissionais : undefined,
   )
-  const { data: services = [], isLoading: servicesLoading } = useServices(undefined, { initialData: servicos })
+  const { data: services = [], isLoading: servicesLoading } = useServices(undefined, { initialData: servicos, initialDataUpdatedAt: 0 })
   const { data: companies = [], isLoading: companiesLoading } = useServiceCompanies(empresas)
   const { data: jobs = [], isLoading: jobsLoading } = useJobs()
 

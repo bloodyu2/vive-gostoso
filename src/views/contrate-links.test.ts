@@ -13,10 +13,11 @@ import '@/i18n'
 vi.mock('next/navigation', () => ({ usePathname: () => '/en/contrate', useRouter: () => ({}) }))
 vi.mock('@/lib/supabase', () => ({ supabase: {} }))
 
+const cliente = new QueryClient()
 const html = renderToString(
   createElement(
     QueryClientProvider,
-    { client: new QueryClient() },
+    { client: cliente },
     createElement(I18nPorIdioma, {
       lang: 'en',
       children: createElement(Contrate, {
@@ -49,5 +50,15 @@ describe('links de /contrate no HTML do servidor', () => {
   it('nao linka o cadastro com prefixo de idioma', () => {
     expect(html).not.toContain('href="/en/cadastre')
     expect(html).toContain('href="/cadastre"')
+  })
+})
+
+describe('listas de /contrate depois de carregar no navegador', () => {
+  it('o que veio do servidor entra como velho, para a consulta rodar de novo', () => {
+    for (const chave of [['professionals', 'all'], ['service-companies'], ['services', undefined]]) {
+      const consulta = cliente.getQueryCache().find({ queryKey: chave, exact: true })
+      expect(consulta?.state.data, String(chave[0])).toBeDefined()
+      expect(consulta?.state.dataUpdatedAt, String(chave[0])).toBe(0)
+    }
   })
 })
