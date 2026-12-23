@@ -26,6 +26,10 @@ import {
 import type { Professional } from '@/types/professional'
 import type { ServiceListing } from '@/types/database'
 
+/** O que o cartao do profissional usa. O servidor le so isto, porque vai inteiro no HTML. */
+export type ProfissionalDoCartao = Pick<Professional,
+  'id' | 'slug' | 'display_name' | 'headline' | 'category' | 'specialties' | 'rating_avg' | 'review_count' | 'whatsapp'>
+
 // ── Service companies ──────────────────────────────────────────────────────
 export type ServiceCompany = {
   id: string
@@ -76,7 +80,7 @@ function avatarColor(id: string): string {
 }
 
 // ── Professional card ──────────────────────────────────────────────────────
-function ProfessionalCard({ pro }: { pro: Professional }) {
+function ProfessionalCard({ pro }: { pro: ProfissionalDoCartao }) {
   const { t } = useTranslation()
   const lp = useLocalePath()
   const waLink = pro.whatsapp
@@ -226,7 +230,7 @@ function Spinner() {
 type ContrateProps = {
   categoriaInicial?: ProfessionalCategory
   /** Lidos no servidor, para as listas sairem com link ja no HTML. */
-  profissionais?: Professional[]
+  profissionais?: ProfissionalDoCartao[]
   empresas?: ServiceCompany[]
   servicos?: ServiceListing[]
 }
@@ -241,10 +245,9 @@ export default function Contrate({ categoriaInicial, profissionais, empresas, se
   const { t } = useTranslation()
   const lp = useLocalePath()
 
-  const { data: professionals = [], isLoading: prosLoading } = useProfessionals(
-    categoryFilter,
-    categoryFilter === 'all' ? profissionais : profissionais?.filter(p => p.category === categoryFilter),
-  )
+  const doServidor = categoryFilter === 'all' ? profissionais : profissionais?.filter(p => p.category === categoryFilter)
+  // So com os campos do cartao; a consulta roda ao abrir a pagina e traz o registro inteiro.
+  const { data: professionals = [], isLoading: prosLoading } = useProfessionals(categoryFilter, doServidor as Professional[] | undefined)
   const { data: services = [], isLoading: servicesLoading } = useServices(undefined, { initialData: servicos, initialDataUpdatedAt: 0 })
   const { data: companies = [], isLoading: companiesLoading } = useServiceCompanies(empresas)
   const { data: jobs = [], isLoading: jobsLoading } = useJobs()
