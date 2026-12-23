@@ -3,10 +3,16 @@ import { getMessages } from 'next-intl/server'
 import { SecaoLegal } from '@/components/legal/secao-legal'
 import { PRIVACIDADE_APP, PRIVACIDADE_TERCEIROS, type Idioma } from '@/data/paginas-legais'
 import { routing } from '../../../i18n/routing'
+import pt from '@/locales/pt.json'
+import en from '@/locales/en.json'
+import es from '@/locales/es.json'
 
-export const metadata: Metadata = {
-  title: 'Politica de Privacidade',
-  description: 'Como tratamos seus dados no Vive Gostoso.',
+const TEXTOS = { pt: pt.privacidade, en: en.privacidade, es: es.privacidade }
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params
+  const t = TEXTOS[lang === 'en' || lang === 'es' ? lang : 'pt']
+  return { title: t.title, description: t.meta_description }
 }
 
 export function generateStaticParams() {
@@ -22,7 +28,7 @@ export default async function PrivacidadePage({ params }: { params: Promise<{ la
   return (
     <div className="max-w-3xl mx-auto px-5 md:px-8 pt-12 md:pt-20 pb-20">
       <h1 className="font-display font-bold text-4xl md:text-5xl leading-[1.1] tracking-tight text-fg-1 mb-10">
-        {t.title ?? 'Politica de Privacidade'}
+        {t.title ?? 'Política de Privacidade'}
       </h1>
       <div className="max-w-none text-fg-3-texto text-base md:text-lg leading-relaxed space-y-10">
         <section className="border-t border-border-1 pt-6">
