@@ -7,6 +7,9 @@ const DE_PARA = [
   ['/blog/reveillon-sao-miguel-do-gostoso-2026', '/blog/reveillon-sao-miguel-do-gostoso-2027-festas-e-ingressos'],
   ['/en/blog/new-years-eve-sao-miguel-do-gostoso-2026', '/en/blog/new-years-eve-sao-miguel-do-gostoso-2027-parties-and-tickets'],
   ['/es/blog/nochevieja-sao-miguel-do-gostoso-2026', '/es/blog/nochevieja-sao-miguel-do-gostoso-2027-fiestas-y-entradas'],
+  ['/negocio/o-jardim-do-serido', '/negocio/serido-praia'],
+  ['/en/negocio/o-jardim-do-serido', '/en/negocio/serido-praia'],
+  ['/es/negocio/o-jardim-do-serido', '/es/negocio/serido-praia'],
 ]
 
 describe('enderecos aposentados', () => {
@@ -30,5 +33,7 @@ describe('enderecos aposentados', () => {
   it('reconhece o slug aposentado sem pegar o que fica', () => {
     expect(postAposentado('reveillon-sao-miguel-do-gostoso-2026')).toBe(true)
     expect(postAposentado('reveillon-sao-miguel-do-gostoso-2027-festas-e-ingressos')).toBe(false)
+    expect(negocioAposentado('o-jardim-do-serido')).toBe(true)
+    expect(negocioAposentado('serido-praia')).toBe(false)
   })
 })
