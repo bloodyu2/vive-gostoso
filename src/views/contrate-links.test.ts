@@ -62,3 +62,32 @@ describe('listas de /contrate depois de carregar no navegador', () => {
     }
   })
 })
+
+// /contrate/{categoria} abre ja filtrada: o link tem de sair no HTML tambem la.
+describe('links de /contrate/{categoria} no HTML do servidor', () => {
+  const pessoa = (slug: string, category: string) => ({
+    id: slug, slug, display_name: slug, headline: 'x', category,
+    specialties: [], review_count: 0, rating_avg: 0, whatsapp: null,
+  })
+  const filtrada = renderToString(
+    createElement(
+      QueryClientProvider,
+      { client: new QueryClient() },
+      createElement(I18nPorIdioma, {
+        lang: 'en',
+        children: createElement(Contrate, {
+          categoriaInicial: 'eletrica',
+          profissionais: [pessoa('fulana', 'eletrica'), pessoa('beltrano', 'outro')] as never,
+          empresas: [],
+          servicos: [],
+        }),
+      }),
+    ),
+  )
+
+  it('linka quem e da categoria e nao linka quem e de outra', () => {
+    expect(filtrada).toContain('href="/en/contrate/profissional/fulana"')
+    expect(filtrada).not.toContain('href="/en/contrate/profissional/beltrano"')
+  })
+})
+

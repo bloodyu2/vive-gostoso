@@ -243,7 +243,7 @@ export default function Contrate({ categoriaInicial, profissionais, empresas, se
 
   const { data: professionals = [], isLoading: prosLoading } = useProfessionals(
     categoryFilter,
-    categoryFilter === 'all' ? profissionais : undefined,
+    categoryFilter === 'all' ? profissionais : profissionais?.filter(p => p.category === categoryFilter),
   )
   const { data: services = [], isLoading: servicesLoading } = useServices(undefined, { initialData: servicos, initialDataUpdatedAt: 0 })
   const { data: companies = [], isLoading: companiesLoading } = useServiceCompanies(empresas)
