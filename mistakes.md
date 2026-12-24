@@ -5,6 +5,10 @@
 
 ---
 
+## 2026-12-24: `| tail` antes de `&&` escondeu teste vermelho e o commit saiu
+**O que aconteceu:** `npx vitest run | tail -5 && ... git commit` commitou com `2 failed | 1152 passed`, porque o código de saída era o do `tail`. A rodada seguinte, sem mudança, passou 1193/1193; os nomes das falhas se perderam.
+**Regra:** suíte vai para arquivo de log e o `exit` do próprio vitest decide; nunca encadear commit depois de um pipe.
+
 ## 2026-11-17: conferir tela no navegador com Supabase falso: CSP, porta e service worker
 **O que aconteceu:** ao testar a aba Pedidos (KAN-907) sem tocar no banco de producao, o login do navegador nao saia. Tres causas seguidas: (1) a CSP (`connect-src`) so aceita `self` e o Supabase de producao, entao um Supabase falso em `127.0.0.1:54399` foi bloqueado; (2) um `next start` antigo ficou escutando em `[::]:3100` depois de o processo ser parado, e `localhost` abria ele (IPv6 primeiro) no lugar do servidor novo; (3) o `NEXT_PUBLIC_SUPABASE_URL` e gravado no bundle na hora do build, entao trocar a variavel exige `next build` de novo.
 **Regra:** para conferir tela contra um servico falso, subir o falso na MESMA origem do site (proxy na frente do Next, `NEXT_PUBLIC_SUPABASE_URL` igual a origem do site e rebuild), olhar `netstat -ano` antes de culpar o codigo e desregistrar o service worker (PWA) do navegador de teste. `npm run build` chama `scripts/generate-sitemap.mjs` (precisa do Supabase real): para conferir so a compilacao, `npx next build`. O `next build` local parou duas vezes com um aviso de seguranca do Next (SecurityFatalError, exit 1) e passou na repeticao; `npm audit` confirma advisory moderado em 16.3.0 a 16.4.4 (GHSA-mfr8-8qww-v76h).
