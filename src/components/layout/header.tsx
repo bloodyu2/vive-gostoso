@@ -112,7 +112,7 @@ export function Header() {
       {searchOpen && <GlobalSearch onClose={() => setSearchOpen(false)} />}
       <header ref={headerRef} className="sticky top-0 z-40 bg-elev border-b border-border-1">
         {/* Desktop */}
-        <div className="hidden md:flex items-center justify-between gap-4 px-8 py-2">
+        <div className="hidden lg:flex items-center justify-between gap-4 px-8 py-2">
           <Link href={lp('/')} className="flex-shrink-0">
             <Logo height={40} />
           </Link>
@@ -215,7 +215,8 @@ export function Header() {
         </div>
 
         {/* Mobile */}
-        <div className="flex md:hidden items-center justify-between px-5 py-3">
+        {/* KAN-1256: vale também no tablet. O desktop não cabe ali e cortava botões. */}
+        <div className="flex lg:hidden items-center justify-between px-5 py-3">
           <div className="flex items-center gap-1">
             <button
               onClick={() => setSearchOpen(true)}
@@ -226,22 +227,28 @@ export function Header() {
             </button>
             <WhatsAppButton variante="header" />
           </div>
-          <Link href={lp('/')} onClick={() => setDrawerOpen(false)}>
+          <Link href={lp('/')} onClick={() => setDrawerOpen(false)} className="flex items-center min-h-11">
             <Logo height={36} />
           </Link>
-          <button
-            onClick={() => setDrawerOpen(o => !o)}
-            className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-areia dark:hover:bg-[#2D2D2D] transition-colors"
-            aria-label="Menu"
-          >
-            {drawerOpen ? <X className="w-5 h-5 text-[#1A1A1A] dark:text-white" /> : <Menu className="w-5 h-5 text-[#1A1A1A] dark:text-white" />}
-          </button>
+          <div className="flex items-center gap-1">
+            {/* No celular o idioma fica na gaveta; do tablet para cima cabe na linha. */}
+            <div className="hidden md:block">
+              <LanguageSelector />
+            </div>
+            <button
+              onClick={() => setDrawerOpen(o => !o)}
+              className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-areia dark:hover:bg-[#2D2D2D] transition-colors"
+              aria-label="Menu"
+            >
+              {drawerOpen ? <X className="w-5 h-5 text-[#1A1A1A] dark:text-white" /> : <Menu className="w-5 h-5 text-[#1A1A1A] dark:text-white" />}
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Mobile drawer */}
       {drawerOpen && (
-        <div className="md:hidden fixed inset-0 top-[var(--header-h)] z-30" onClick={() => setDrawerOpen(false)}>
+        <div className="lg:hidden fixed inset-0 top-[var(--header-h)] z-30" onClick={() => setDrawerOpen(false)}>
           <div className="bg-elev border-b border-border-1 shadow-xl overflow-y-auto max-h-[calc(100dvh-var(--header-h))]" onClick={e => e.stopPropagation()}>
             <nav className="px-5 py-4 space-y-1">
               {NAV_ALL.map(v => (
@@ -262,7 +269,9 @@ export function Header() {
             </nav>
             {/* Language selector — inline style in drawer */}
             <div className="px-5 border-t border-border-1">
-              <LanguageSelector variant="inline" />
+              <div className="md:hidden">
+                <LanguageSelector variant="inline" />
+              </div>
               <div className="py-3 border-t border-border-1">
                 <ThemeToggler comRotulo />
               </div>
