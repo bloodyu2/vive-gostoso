@@ -6,9 +6,10 @@ import { slugsSuspeitosDeNaoPt, type GrupoTraducao } from '../../../scripts/blog
 import { alternatesDoPost, soEmPortugues, visivelNoIdioma } from './traducoes'
 
 /* Regra de 23/12/2026: post escrito so em portugues (fora de src/data/blog-traducoes.json) aparece so em portugues:
-   lista, pagina, sitemap e hreflang. Estes testes cobrem as quatro pontas com um post real, o "com criancas". */
+   lista, pagina, sitemap e hreflang. Estes testes cobrem as quatro pontas com um slug de exemplo: o "com criancas",
+   usado aqui ate 23/12, ganhou en e es em 24/12 e entrou em grupo. */
 
-const SO_PT = 'sao-miguel-do-gostoso-com-criancas'
+const SO_PT = 'um-post-escrito-so-em-portugues'
 const DE_GRUPO = { pt: 'praias-sao-miguel-do-gostoso', es: 'playas-sao-miguel-do-gostoso', en: 'beaches-sao-miguel-do-gostoso' }
 const RAIZ = path.resolve(import.meta.dirname, '../../..')
 const ler = (rel: string) => readFileSync(path.join(RAIZ, rel), 'utf8')
@@ -38,7 +39,7 @@ vi.mock('@/lib/supabase/build-queries', () => ({
 vi.mock('@/views/BlogPost', () => ({ default: () => null }))
 
 describe('o dado: o post so em portugues nao esta em grupo', () => {
-  it('"com criancas" fica fora de blog-traducoes.json e o grupo das praias continua inteiro', () => {
+  it('o slug de exemplo fica fora de blog-traducoes.json e o grupo das praias continua inteiro', () => {
     const todos = (grupos as Array<Record<string, string>>).flatMap((g) => [g.pt, g.es, g.en])
     expect(todos).not.toContain(SO_PT)
     expect(soEmPortugues(SO_PT)).toBe(true)
@@ -108,6 +109,6 @@ describe('script checar:blog (slug sem grupo com cara de ingles ou espanhol)', (
     expect(slugsSuspeitosDeNaoPt(['the-best-beaches-in-gostoso', 'donde-comer-en-gostoso'], g)).toHaveLength(2)
   })
   it('nao avisa de slug em portugues sem grupo nem de slug que ja esta em grupo (controle negativo)', () => {
-    expect(slugsSuspeitosDeNaoPt([SO_PT, 'bate-volta-sao-miguel-do-gostoso', DE_GRUPO.en], g)).toEqual([])
+    expect(slugsSuspeitosDeNaoPt([SO_PT, 'um-segundo-post-so-em-portugues', DE_GRUPO.en], g)).toEqual([])
   })
 })

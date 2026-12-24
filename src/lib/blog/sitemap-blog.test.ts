@@ -8,11 +8,11 @@ const B = 'https://www.vivegostoso.com.br'
 
 describe('sitemap do blog com traducoes', () => {
   it('post so em portugues (sem grupo) emite uma URL so, em pt, com hreflang pt-BR e x-default e sem en nem es', () => {
-    const e = entradaSitemapDoPost('sao-miguel-do-gostoso-com-criancas', grupos, B)!
-    expect(e.loc).toBe(`${B}/blog/sao-miguel-do-gostoso-com-criancas`)
+    const e = entradaSitemapDoPost('um-post-escrito-so-em-portugues', grupos, B)!
+    expect(e.loc).toBe(`${B}/blog/um-post-escrito-so-em-portugues`)
     expect(e.alternates).toEqual([
-      { hreflang: 'pt-BR', href: `${B}/blog/sao-miguel-do-gostoso-com-criancas` },
-      { hreflang: 'x-default', href: `${B}/blog/sao-miguel-do-gostoso-com-criancas` },
+      { hreflang: 'pt-BR', href: `${B}/blog/um-post-escrito-so-em-portugues` },
+      { hreflang: 'x-default', href: `${B}/blog/um-post-escrito-so-em-portugues` },
     ])
     expect(JSON.stringify(e)).not.toMatch(/\/(en|es)\/blog/)
   })
