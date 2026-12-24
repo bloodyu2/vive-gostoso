@@ -11,18 +11,24 @@ const desktop = fonte.slice(fonte.indexOf('{/* Desktop */}'), fonte.indexOf('{/*
 const compacto = fonte.slice(fonte.indexOf('{/* Mobile */}'), fonte.indexOf('</header>'))
 
 describe('cabeçalho nas larguras de tablet', () => {
-  it('a linha de desktop não liga antes de 1024 px', () => {
-    expect(desktop).toContain('className="hidden lg:flex ')
+  it('a linha de desktop não liga antes de 1280 px', () => {
+    expect(desktop).toContain('className="hidden xl:flex ')
   })
 
   it('a linha compacta e a gaveta vão até onde o desktop começa', () => {
-    expect(compacto).toContain('className="flex lg:hidden ')
-    expect(fonte).toContain('className="lg:hidden fixed inset-0 ')
-    expect(fonte).not.toMatch(/md:(hidden|flex) (fixed|items-center)/)
+    expect(compacto).toContain('className="flex xl:hidden ')
+    expect(fonte).toContain('className="xl:hidden fixed inset-0 ')
+    expect(fonte).not.toMatch(/(md|lg):(hidden|flex) (fixed|items-center)/)
   })
 
   it('a troca de idioma fica à vista na linha compacta a partir de 768 px', () => {
     expect(compacto).toContain('<div className="hidden md:block">')
     expect(compacto).toContain('<LanguageSelector />')
+  })
+
+  it('entre 1280 e 1439 px o desktop encolhe o que estourava', () => {
+    // rótulo e atalho da busca, mais o link "Negócios" (mesmo destino do botão de cadastro)
+    expect(desktop.match(/hidden min-\[1440px\]:inline/g)).toHaveLength(2)
+    expect(desktop).toContain('href="/cadastre" className="hidden min-[1440px]:flex ')
   })
 })
