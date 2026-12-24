@@ -29,9 +29,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ rota
   const { rota } = await params
   if (!ROTAS.includes(rota) && !ehChaveCapaTipografica(rota)) return new Response('Not found', { status: 404 })
   const busca = new URL(request.url).searchParams
-  if (ehChaveCapaTipografica(rota)) return capaTipograficaDePost(rota, busca.get('versao') === 'completa')
   const bruto = busca.get('lang')
   const lang = bruto === 'en' || bruto === 'es' ? bruto : 'pt'
+  if (ehChaveCapaTipografica(rota)) return capaTipograficaDePost(rota, busca.get('versao') === 'completa', lang)
   if (rota === 'blog-mares') return capaMares(lang)
   if (rota === 'blog-sem-carro') return capaSemCarro(lang)
   const d = DICIONARIOS[lang]
@@ -154,8 +154,8 @@ function capaSemCarro(lang: 'pt' | 'es' | 'en') {
 const TEAL_ESCURO = '#085E5E'
 const OCRE = '#E8A04E'
 
-async function capaTipograficaDePost(chave: ChaveCapaTipografica, completa: boolean) {
-  const capa = capaTipografica(chave, completa)
+async function capaTipograficaDePost(chave: ChaveCapaTipografica, completa: boolean, lang: 'pt' | 'en' | 'es') {
+  const capa = capaTipografica(chave, completa, lang)
   const pasta = join(process.cwd(), 'src', 'assets', 'fonts', 'blog')
   const [fraunces, jakarta500, jakarta700, logo] = await Promise.all([
     readFile(join(pasta, 'Fraunces-700.ttf')),
@@ -191,7 +191,7 @@ async function capaTipograficaDePost(chave: ChaveCapaTipografica, completa: bool
               </div>
             ))}
           </div>
-          <div style={{ display: 'flex', fontFamily: 'Jakarta', fontWeight: 500, fontSize: 26, color: FUNDO, marginTop: 28 }}>vivegostoso.com.br/blog</div>
+          <div style={{ display: 'flex', fontFamily: 'Jakarta', fontWeight: 500, fontSize: 26, color: FUNDO, marginTop: 28 }}>{lang === 'pt' ? 'vivegostoso.com.br/blog' : `vivegostoso.com.br/${lang}/blog`}</div>
         </div>
       </div>
     ),

@@ -56,4 +56,19 @@ describe('dados de traducao do blog', () => {
       expect(visivelNoIdioma(en, 'es')).toBe(false)
     }
   })
+
+  it('os posts de bate-volta e com criancas ligam pt, es e en (24/12/2026)', () => {
+    const trios = [
+      ['bate-volta-sao-miguel-do-gostoso', 'excursiones-de-un-dia-desde-sao-miguel-do-gostoso', 'day-trips-from-sao-miguel-do-gostoso'],
+      ['sao-miguel-do-gostoso-com-criancas', 'sao-miguel-do-gostoso-con-ninos', 'sao-miguel-do-gostoso-with-kids'],
+    ]
+    for (const [pt, es, en] of trios) {
+      expect(GRUPOS.some((g) => g.pt === pt && g.es === es && g.en === en), pt).toBe(true)
+      expect(visivelNoIdioma(pt, 'pt')).toBe(true)
+      expect(visivelNoIdioma(es, 'es')).toBe(true)
+      expect(visivelNoIdioma(en, 'en')).toBe(true)
+      expect(visivelNoIdioma(es, 'pt')).toBe(false)
+      expect(visivelNoIdioma(en, 'pt')).toBe(false)
+    }
+  })
 })

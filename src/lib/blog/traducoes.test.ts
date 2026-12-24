@@ -14,7 +14,7 @@ const PT = 'tabua-de-mares-sao-miguel-do-gostoso'
 const ES = 'tabla-de-mareas-sao-miguel-do-gostoso'
 const EN = 'tide-table-sao-miguel-do-gostoso'
 /** Post escrito so em portugues: nao esta em nenhum grupo de src/data/blog-traducoes.json. */
-const SOLTO = 'sao-miguel-do-gostoso-com-criancas'
+const SOLTO = 'um-post-escrito-so-em-portugues'
 
 describe('traducoes do blog', () => {
   it('idiomaDoSlug', () => {
