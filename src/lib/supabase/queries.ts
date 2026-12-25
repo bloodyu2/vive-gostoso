@@ -9,6 +9,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { indexarParametros, type Parametro } from '@/lib/parametros'
 import type { Business, GostosoEvent, FundEntry, ServiceListing, JobListing, BlogPost } from '@/types/database'
 import { PUBLIC_BUSINESS_COLUMNS_WITH_CATEGORY } from '@/lib/supabase/business-columns'
+import { filtroDeIdioma, type IdiomaBlog } from '@/lib/blog/traducoes'
 
 // ─── Businesses ──────────────────────────────────────────────────────────────
 
@@ -107,14 +108,18 @@ export async function getEvent(id: string): Promise<GostosoEvent | null> {
 
 // ─── Blog ────────────────────────────────────────────────────────────────────
 
-export async function getBlogPosts(limit = 20): Promise<BlogPost[]> {
+export async function getBlogPosts(lang: IdiomaBlog = 'pt', limit?: number): Promise<BlogPost[]> {
   const supabase = clientePublico()
-  const { data, error } = await supabase
+  const filtro = filtroDeIdioma(lang)
+  const base = supabase
     .from('gostoso_blog_posts')
     .select('id, title, slug, excerpt, cover_url, published_at, tags, author, is_published, faq_jsonld, content, created_at')
     .eq('is_published', true)
-    .order('published_at', { ascending: false })
-    .limit(limit)
+  const filtrada = filtro.operador === 'in'
+    ? base.in('slug', filtro.slugs)
+    : base.notIn('slug', filtro.slugs)
+  const ordenada = filtrada.order('published_at', { ascending: false })
+  const { data, error } = await (limit === undefined ? ordenada : ordenada.limit(limit))
   if (error) { console.error('[getBlogPosts]', error.message); return [] }
   return (data ?? []) as BlogPost[]
 }

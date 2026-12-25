@@ -85,7 +85,7 @@ describe('JSON-LD do post', () => {
     image: 'https://www.vivegostoso.com.br/api/og/blog-mares?lang=es',
     author: 'Vive Gostoso',
     publishedTime: '2026-09-27T12:00:00.000Z',
-    inLanguage: inLanguageDoPost(SLUGS.es, 'es'),
+    inLanguage: inLanguageDoPost(SLUGS.es),
   }
 
   it('BlogPosting da versao es e valido', () => {
