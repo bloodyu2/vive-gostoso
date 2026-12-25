@@ -32,6 +32,17 @@ export function visivelNoIdioma(slug: string, lang: IdiomaBlog): boolean {
   return idiomaDoSlug(slug) === lang
 }
 
+export type FiltroDeIdioma = { operador: 'in' | 'not-in'; slugs: string[] }
+
+/** Filtro de slug para a consulta do banco: en/es sao os slugs do grupo; pt e
+ *  tudo que nao e de outro idioma (inclui os posts escritos so em portugues). */
+export function filtroDeIdioma(lang: IdiomaBlog): FiltroDeIdioma {
+  if (lang === 'pt') {
+    return { operador: 'not-in', slugs: GRUPOS.flatMap((g) => [g.es, g.en]) }
+  }
+  return { operador: 'in', slugs: GRUPOS.map((g) => g[lang]) }
+}
+
 export function urlDoPost(slug: string, lang: IdiomaBlog): string {
   const prefixo = lang === 'pt' ? '' : `/${lang}`
   return `${BASE_URL}${prefixo}/blog/${slug}`
@@ -49,7 +60,7 @@ export function alternatesDoPost(slug: string): Partial<Record<'pt-BR' | 'en' | 
   }
 }
 
-export function inLanguageDoPost(slug: string, lang: IdiomaBlog): 'pt-BR' | 'en' | 'es' {
+export function inLanguageDoPost(slug: string): 'pt-BR' | 'en' | 'es' {
   const idioma = idiomaDoSlug(slug)
   return idioma === 'pt' ? 'pt-BR' : idioma
 }

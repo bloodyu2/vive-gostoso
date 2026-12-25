@@ -195,7 +195,7 @@ export default function BlogPostPage({ initialPost, slug: slugProp }: BlogPostPa
         </figure>
       )}
 
-      <TableOfContents containerSelector="article" levels={[2]} />
+      <TableOfContents containerSelector="article" levels={[2]} heading={t('blog.neste_artigo')} />
 
       <article
         className="blog-prose mt-2 max-w-none"
