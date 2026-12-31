@@ -8,6 +8,8 @@ vi.mock('@/lib/supabase/publico', () => {
   const consulta = {
     select: () => consulta,
     eq: () => consulta,
+    in: () => consulta,
+    notIn: () => consulta,
     order: () => consulta,
     limit: (n: number) => Promise.resolve({ data: linhas.slice(0, n), error: null }),
     then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: linhas, error: null }).then(ok),
