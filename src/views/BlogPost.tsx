@@ -11,6 +11,7 @@ import { supabase } from '@/lib/supabase'
 import type { BlogPost } from '@/types/database'
 import { useLocalePath } from '@/hooks/useLocalePath'
 import { prefixarLinksInternos } from '@/lib/blog/links-do-idioma'
+import { comTabelasRolaveis } from '@/lib/blog/tabelas-rolaveis'
 import { RelatedPosts, TableOfContents } from '@/components/blog'
 import { BlurFade } from '@/components/magicui/blur-fade'
 import { ScrollProgress } from '@/components/magicui/scroll-progress'
@@ -102,7 +103,7 @@ export default function BlogPostPage({ initialPost, slug: slugProp }: BlogPostPa
   const lp = useLocalePath()
 
   const sanitizedContent = useMemo(
-    () => (post?.content ? prefixarLinksInternos(sanitizeBlogContent(post.content), lp) : ''),
+    () => (post?.content ? comTabelasRolaveis(prefixarLinksInternos(sanitizeBlogContent(post.content), lp)) : ''),
     // lp muda de identidade a cada render; so o idioma importa.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [post, i18n.language],

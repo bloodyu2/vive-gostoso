@@ -84,3 +84,7 @@
 ## 2026-11-26: contador por parceiro alimentado com a lista inteira da pagina (KAN-998)
 **O que aconteceu:** a /clube chamava `gostoso_club_registrar_vistas` uma vez por visita com os ids de todos os parceiros. A funcao do banco estava certa (soma 1 por id), o chamador e que mandava a lista toda. De 26/10 a 26/11 todo parceiro ficou com o mesmo n por dia, e o painel do dono mostrava esse numero como "vezes que viram a vantagem". Os testes do banco passavam porque so testavam a funcao, nunca o chamador.
 **Regra:** contador por entidade so e alimentado com a entidade que o usuario de fato viu ou tocou. Todo contador novo leva um teste do chamador com tres entidades e uma so vista, e um conferidor no banco que compara o n entre entidades (todas iguais no mesmo dia e sinal de defeito).
+
+## 2026-12-31: gesto de rolagem do CDP não move nada e parece defeito da tela (KAN-1296)
+**O que aconteceu:** `Input.synthesizeScrollGesture` com toque não moveu nem a rolagem vertical da página no Chrome do Windows, e a caixa que rola foi lida como quebrada.
+**Regra:** para provar rolagem por toque, arrastar com `Input.dispatchTouchEvent` (início, vários movimentos, fim) e conferir o medidor no ar antes do conserto, onde ele tem que reprovar.

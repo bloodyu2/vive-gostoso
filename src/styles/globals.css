@@ -393,6 +393,12 @@ h4, h5, h6 {
 }
 .dark .blog-prose .comparison-table td:first-child { color: #ffffff; }
 
+/* Tabela mais larga que a tela rola de lado dentro da caixa (KAN-1296).
+   A margem sai da tabela comparativa e passa para a caixa. */
+.blog-prose .tabela-rolavel { overflow-x: auto; }
+.blog-prose .tabela-rolavel:has(> .comparison-table) { margin: 2em 0; }
+.blog-prose .tabela-rolavel > .comparison-table { margin: 0; }
+
 /* Callouts: .callout, .callout--tip, .callout--warn, .callout--info */
 .blog-prose .callout {
   margin: 1.75em 0;
