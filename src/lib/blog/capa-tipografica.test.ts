@@ -1,13 +1,25 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { CAPAS, capaTipografica, ehChaveCapaTipografica, palavrasDaCapa } from './capa-tipografica'
+import { CAPAS, CAPAS_TRADUZIDAS, capaTipografica, ehChaveCapaTipografica, palavrasDaCapa } from './capa-tipografica'
 
 const RAIZ = path.resolve(import.meta.dirname, '../../..')
 const ROTA = readFileSync(path.join(RAIZ, 'app/api/og/[rota]/route.tsx'), 'utf8')
 const CONFIG = readFileSync(path.join(RAIZ, 'next.config.ts'), 'utf8')
 
+const TODAS = [CAPAS, CAPAS_TRADUZIDAS.en, CAPAS_TRADUZIDAS.es].flatMap((m) => Object.values(m))
+
 describe('capas tipograficas dos posts de dezembro de 2026', () => {
+  it('em en e es a capa traz o titulo no idioma do post; sem idioma continua em portugues', () => {
+    expect(capaTipografica('blog-com-criancas', false, 'en').titulo).toBe('São Miguel do Gostoso with kids: beaches, weather and getting there')
+    expect(capaTipografica('blog-com-criancas', false, 'es').titulo).toBe('São Miguel do Gostoso con niños: playas, clima y acceso')
+    expect(capaTipografica('blog-bate-volta', false, 'en').titulo).toBe('Day trips from São Miguel do Gostoso')
+    expect(capaTipografica('blog-bate-volta', false, 'es').titulo).toBe('Excursiones desde São Miguel do Gostoso')
+    expect(capaTipografica('blog-bate-volta', true, 'en').titulo).toBe('Day trips from São Miguel do Gostoso: Galinhos, Tourinhos and Touros')
+    expect(capaTipografica('blog-bate-volta', true, 'es').titulo).toBe('Excursiones de un día desde São Miguel do Gostoso: Galinhos, Tourinhos y Touros')
+    expect(capaTipografica('blog-com-criancas', false).titulo).toBe(capaTipografica('blog-com-criancas', false, 'pt').titulo)
+  })
+
   it('conhece so as duas chaves dos posts e recusa as outras', () => {
     expect(ehChaveCapaTipografica('blog-com-criancas')).toBe(true)
     expect(ehChaveCapaTipografica('blog-bate-volta')).toBe(true)
@@ -33,7 +45,7 @@ describe('capas tipograficas dos posts de dezembro de 2026', () => {
   })
 
   it('o destaque e uma palavra do titulo e aparece uma vez so', () => {
-    for (const c of Object.values(CAPAS)) {
+    for (const c of TODAS) {
       for (const v of [c.padrao, c.completa].filter((x) => x !== undefined)) {
         const marcadas = palavrasDaCapa(v).flat(2).filter((p) => p.destaque)
         expect(marcadas).toHaveLength(1)
@@ -44,7 +56,7 @@ describe('capas tipograficas dos posts de dezembro de 2026', () => {
   })
 
   it('as linhas desenhadas refazem o titulo (nada some, a quebra so cai entre palavras)', () => {
-    for (const c of Object.values(CAPAS)) {
+    for (const c of TODAS) {
       for (const v of [c.padrao, c.completa].filter((x) => x !== undefined)) {
         expect(v.linhas.join(' ')).toBe(v.titulo)
         const refeito = palavrasDaCapa(v).map((linha) => linha.map((partes) => partes.map((p) => p.texto).join('')).join(' ')).join(' ')
@@ -55,14 +67,18 @@ describe('capas tipograficas dos posts de dezembro de 2026', () => {
   })
 
   it('o alt e uma linha, cita o titulo da capa e nao promete segurança nem atividade infantil', () => {
-    for (const c of Object.values(CAPAS)) {
+    for (const c of TODAS) {
       for (const v of [c.padrao, c.completa].filter((x) => x !== undefined)) {
         expect(v.alt).not.toContain('\n')
         expect(v.alt).toContain(v.titulo)
-        expect(v.alt.toLowerCase()).not.toMatch(/segur|brincad|atividade|parquinho/)
+        expect(v.alt.toLowerCase()).not.toMatch(/segur|brincad|atividade|parquinho|safe|secur|activit|playground|actividad|juego/)
         expect(v.alt).not.toMatch(/[—–]/)
       }
     }
+  })
+
+  it('a rota passa o idioma pedido para a capa tipografica', () => {
+    expect(ROTA).toContain("capaTipograficaDePost(rota, busca.get('versao') === 'completa', lang)")
   })
 
   it('a rota liga as duas chaves, le a versao completa e nao usa branco puro, emoji nem travessao', () => {

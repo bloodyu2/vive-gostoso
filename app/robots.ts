@@ -5,7 +5,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: ['/'],
+        // /api/og sao as capas de compartilhamento: o Google precisa busca-las. Por ser
+        // a regra mais longa, vence o Disallow de /api/ so para elas.
+        allow: ['/', '/api/og'],
         // /cadastre/** e area logada, nao conteudo publico: todas as rotas
         // sob /cadastre/admin/** (profissionais, businesses, claims, reviews,
         // ...) exigem sessao + requireAdmin e redirecionam quem nao e admin.

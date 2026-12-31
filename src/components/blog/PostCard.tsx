@@ -29,7 +29,13 @@ function dataDoPost(post: BlogPost, language: string | undefined) {
   return new Date(post.published_at).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-/** Cartao de post: o mesmo no indice do blog e em "Continue lendo". */
+/**
+ * Cartao de post: o mesmo no indice do blog e em "Continue lendo".
+ * O destaque mantem a capa em 1200x630 em qualquer largura (KAN-1251): ate 1023 px a
+ * capa fica em cima e o texto embaixo; de 1024 px em diante vira duas colunas, com a
+ * capa sem esticar junto com o texto (o corte do object-cover so cresceria se a
+ * altura da capa passasse da proporcao).
+ */
 export function PostCard({ post, destaque = false }: { post: BlogPost; destaque?: boolean }) {
   const { i18n } = useTranslation()
   const lp = useLocalePath()
@@ -40,26 +46,26 @@ export function PostCard({ post, destaque = false }: { post: BlogPost; destaque?
     <MagicCard className="h-full rounded-2xl overflow-hidden border border-border-1 bg-card">
       <Link
         href={lp(`/blog/${post.slug}`)}
-        className={cn('group h-full flex flex-col', destaque && 'md:grid md:grid-cols-5')}
+        className={cn('group h-full flex flex-col', destaque && 'lg:grid lg:grid-cols-5')}
       >
         <CapaDoPost
           post={post}
-          className={destaque ? 'aspect-[16/10] md:aspect-auto md:min-h-72 md:col-span-3' : 'aspect-[16/10]'}
+          className={destaque ? 'aspect-[1200/630] lg:col-span-3 lg:self-start' : 'aspect-[16/10]'}
         />
-        <div className={cn('flex flex-col p-5', destaque && 'md:col-span-2 md:p-8 md:justify-center')}>
+        <div className={cn('flex flex-col p-5', destaque && 'lg:col-span-2 lg:p-6 xl:p-8 lg:justify-center')}>
           {post.tags && post.tags.length > 0 && (
             <p className="text-xs font-semibold text-teal mb-2">{post.tags.slice(0, 2).join(' · ')}</p>
           )}
           <Titulo
             className={cn(
               'font-display font-bold text-fg-1 group-hover:text-teal transition-colors leading-snug',
-              destaque ? 'text-2xl md:text-3xl' : 'text-lg',
+              destaque ? 'text-2xl xl:text-3xl' : 'text-lg',
             )}
           >
             {post.title}
           </Titulo>
           {post.excerpt && (
-            <p className={cn('mt-2 text-sm text-fg-3-texto leading-relaxed', destaque ? 'line-clamp-4 md:text-base' : 'line-clamp-2')}>
+            <p className={cn('mt-2 text-sm text-fg-3-texto leading-relaxed', destaque ? 'line-clamp-4 lg:line-clamp-3 xl:line-clamp-4 lg:text-base' : 'line-clamp-2')}>
               {post.excerpt}
             </p>
           )}

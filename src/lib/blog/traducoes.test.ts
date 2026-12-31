@@ -7,6 +7,7 @@ import {
   alternatesDoPost,
   inLanguageDoPost,
   soEmPortugues,
+  filtroDeIdioma,
 } from './traducoes'
 
 const B = 'https://www.vivegostoso.com.br'
@@ -14,7 +15,7 @@ const PT = 'tabua-de-mares-sao-miguel-do-gostoso'
 const ES = 'tabla-de-mareas-sao-miguel-do-gostoso'
 const EN = 'tide-table-sao-miguel-do-gostoso'
 /** Post escrito so em portugues: nao esta em nenhum grupo de src/data/blog-traducoes.json. */
-const SOLTO = 'sao-miguel-do-gostoso-com-criancas'
+const SOLTO = 'um-post-escrito-so-em-portugues'
 
 describe('traducoes do blog', () => {
   it('idiomaDoSlug', () => {
@@ -73,11 +74,11 @@ describe('traducoes do blog', () => {
   })
 
   it('inLanguageDoPost', () => {
-    expect(inLanguageDoPost(PT, 'pt')).toBe('pt-BR')
-    expect(inLanguageDoPost(EN, 'en')).toBe('en')
-    expect(inLanguageDoPost(ES, 'es')).toBe('es')
-    // post so em portugues e pt-BR mesmo se alguem pedir o idioma errado
-    expect(inLanguageDoPost(SOLTO, 'en')).toBe('pt-BR')
+    expect(inLanguageDoPost(PT)).toBe('pt-BR')
+    expect(inLanguageDoPost(EN)).toBe('en')
+    expect(inLanguageDoPost(ES)).toBe('es')
+    // post so em portugues e pt-BR
+    expect(inLanguageDoPost(SOLTO)).toBe('pt-BR')
   })
 })
 
@@ -89,5 +90,30 @@ describe('normalizarIdioma', () => {
     expect(normalizarIdioma('es')).toBe('es')
     expect(normalizarIdioma('fr')).toBe('pt')
     expect(normalizarIdioma(undefined)).toBe('pt')
+  })
+})
+
+describe('filtroDeIdioma', () => {
+  it('en e es usam a lista fechada do grupo', () => {
+    const en = filtroDeIdioma('en')
+    expect(en.operador).toBe('in')
+    expect(en.slugs).toContain(EN)
+    expect(en.slugs).not.toContain(PT)
+    expect(en.slugs).not.toContain(ES)
+
+    const es = filtroDeIdioma('es')
+    expect(es.operador).toBe('in')
+    expect(es.slugs).toContain(ES)
+    expect(es.slugs).not.toContain(PT)
+    expect(es.slugs).not.toContain(EN)
+  })
+
+  it('pt exclui os slugs de en e es e deixa os posts so em portugues de fora da exclusao', () => {
+    const pt = filtroDeIdioma('pt')
+    expect(pt.operador).toBe('not-in')
+    expect(pt.slugs).toContain(EN)
+    expect(pt.slugs).toContain(ES)
+    expect(pt.slugs).not.toContain(PT)
+    expect(pt.slugs).not.toContain(SOLTO)
   })
 })

@@ -1,4 +1,5 @@
 'use client'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { UseQueryOptions } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -7,17 +8,21 @@ import type { BlogPost } from '@/types/database'
 import { ErrorState } from '@/components/ui/error-state'
 import { PostCard } from '@/components/blog'
 import { BlurFade } from '@/components/magicui/blur-fade'
-import { normalizarIdioma, visivelNoIdioma } from '@/lib/blog/traducoes'
+import { filtroDeIdioma, normalizarIdioma, visivelNoIdioma, type IdiomaBlog } from '@/lib/blog/traducoes'
 
-function useBlogPosts(options?: Pick<UseQueryOptions<BlogPost[]>, 'initialData'>) {
+function useBlogPosts(idioma: IdiomaBlog, options?: Pick<UseQueryOptions<BlogPost[]>, 'initialData'>) {
   return useQuery({
-    queryKey: ['blog-posts'],
+    queryKey: ['blog-posts', idioma],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const filtro = filtroDeIdioma(idioma)
+      const base = supabase
         .from('gostoso_blog_posts')
         .select('*')
         .eq('is_published', true)
-        .order('published_at', { ascending: false })
+      const filtrada = filtro.operador === 'in'
+        ? base.in('slug', filtro.slugs)
+        : base.notIn('slug', filtro.slugs)
+      const { data, error } = await filtrada.order('published_at', { ascending: false })
       if (error) throw error
       return (data ?? []) as BlogPost[]
     },
@@ -31,8 +36,12 @@ type BlogProps = {
 
 export default function Blog({ initialPosts = [] }: BlogProps) {
   const { t, i18n } = useTranslation()
-  const { data: todosPosts = [], isLoading, isError, refetch } = useBlogPosts({ initialData: initialPosts })
   const idioma = normalizarIdioma(i18n.language)
+  const [idiomaInicial] = useState(idioma)
+  const { data: todosPosts = [], isLoading, isError, refetch } = useBlogPosts(
+    idioma,
+    idioma === idiomaInicial ? { initialData: initialPosts } : undefined,
+  )
   const posts = todosPosts.filter(p => visivelNoIdioma(p.slug, idioma))
 
   return (

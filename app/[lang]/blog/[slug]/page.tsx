@@ -102,7 +102,7 @@ export default async function BlogPostRoute({ params }: Props) {
     modifiedTime: post.created_at ?? undefined,
     tags: post.tags ?? undefined,
     author: post.author ?? 'Vive Gostoso',
-    inLanguage: inLanguageDoPost(slug, idioma),
+    inLanguage: inLanguageDoPost(slug),
   })
 
   const breadcrumbJsonLd = breadcrumbSchema([
