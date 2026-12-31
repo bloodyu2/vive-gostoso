@@ -11,9 +11,12 @@ import { generateSlug } from '@/types/professional'
 // ── Public queries ────────────────────────────────────────────────────────
 
 /** List all published professionals, optionally filtered by category. */
-export function useProfessionals(category?: ProfessionalCategory | 'all') {
+export function useProfessionals(category?: ProfessionalCategory | 'all', initialData?: Professional[]) {
   return useQuery<Professional[]>({
     queryKey: ['professionals', category ?? 'all'],
+    initialData,
+    // O dado do servidor pode vir do cache (5 min): entra como velho para a consulta rodar de novo.
+    initialDataUpdatedAt: 0,
     queryFn: async () => {
       let q = supabase
         .from('gostoso_professionals')

@@ -32,7 +32,7 @@ export function useModerateService() {
 
 export function useServices(
   category?: ServiceCategory,
-  options?: Pick<UseQueryOptions<ServiceListing[]>, 'initialData'>,
+  options?: Pick<UseQueryOptions<ServiceListing[]>, 'initialData' | 'initialDataUpdatedAt'>,
 ) {
   return useQuery({
     queryKey: ['services', category],

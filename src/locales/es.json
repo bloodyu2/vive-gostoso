@@ -1,5 +1,9 @@
 {
   "meta": {
+    "transfer": {
+      "title": "Transfer a São Miguel do Gostoso | Aeropuerto Natal",
+      "description": "Traslado del aeropuerto de Natal a São Miguel do Gostoso: 110 km, cerca de 1h40. Prestadores verificados, precio fijo y contacto directo por WhatsApp."
+    },
     "home": {
       "title": "São Miguel do Gostoso: qué hacer, dónde comer y dormir",
       "description": "Guía de São Miguel do Gostoso hecha en la ciudad: restaurantes, posadas, paseos, marea de hoy en las playas, mapa, eventos y servicios, sin comisiones."
@@ -111,7 +115,7 @@
     "hero_h1_2": "Quédate.",
     "hero_h1_3": "Pasea.",
     "hero_brand": "Vive Gostoso.",
-    "hero_sub": "Dónde comer, quedarse y disfrutar en São Miguel do Gostoso. Todo aquí, todo cerca, todo ahora.",
+    "hero_sub": "Qué hacer en São Miguel do Gostoso: dónde comer, quedarse y disfrutar. Todo aquí, todo cerca, todo ahora.",
     "cta_explorar": "Explorar la ciudad",
     "cta_restaurantes": "Ver restaurantes",
     "stat_negocios": "negocios registrados",
@@ -1104,6 +1108,7 @@
     "anonymous": "Visitante"
   },
   "privacidade": {
+    "meta_description": "Cómo tratamos tus datos en Vive Gostoso.",
     "title": "Política de Privacidad",
     "sec1_title": "1. Quiénes somos",
     "sec1_text": "Vive Gostoso es la infraestructura digital de São Miguel do Gostoso, RN. Operamos sin fines de lucro con total transparencia.",

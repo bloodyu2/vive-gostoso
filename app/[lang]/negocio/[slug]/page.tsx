@@ -4,6 +4,7 @@ import { getBusinessSlugsForBuild, getBusinessForPage } from '@/lib/supabase/bui
 import Negocio from '@/views/Negocio'
 import { localBusinessSchema } from '@/lib/seo'
 import { safeJsonLd } from '@/lib/json-ld'
+import { descricaoDoNegocio, tituloDoNegocio } from '@/lib/negocio-metadata'
 
 export const revalidate = 3600
 
@@ -24,11 +25,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const baseUrl = 'https://www.vivegostoso.com.br'
   const canonical = `${baseUrl}/${lang === 'pt' ? '' : lang + '/'}negocio/${slug}`
-  const description = business.description ?? `${business.name} em Sao Miguel do Gostoso.`
+  const title = tituloDoNegocio(business, lang)
+  const description = descricaoDoNegocio(business, lang)
   const image = business.cover_url ?? `${baseUrl}/og-image.png`
 
   return {
-    title: business.name,
+    /* `absolute`: o titulo ja tem nome, categoria e cidade; a marca do template do layout sobraria. */
+    title: { absolute: title },
     description,
     alternates: {
       canonical,
@@ -40,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
     },
     openGraph: {
-      title: business.name,
+      title,
       description,
       url: canonical,
       siteName: 'Vive Gostoso',
@@ -50,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: business.name,
+      title,
       description,
       images: [image],
     },
@@ -65,13 +68,13 @@ export default async function NegocioPage({ params }: Props) {
   const baseUrl = 'https://www.vivegostoso.com.br'
   const jsonLd = localBusinessSchema({
     name: business.name,
-    description: business.description ?? `${business.name} em Sao Miguel do Gostoso.`,
+    description: descricaoDoNegocio(business, lang),
     url: `${baseUrl}/${lang === 'pt' ? '' : lang + '/'}negocio/${slug}`,
     image: business.cover_url ?? undefined,
     telephone: business.phone ?? undefined,
     address: business.address ? {
       streetAddress: business.address,
-      addressLocality: 'Sao Miguel do Gostoso',
+      addressLocality: 'São Miguel do Gostoso',
       addressRegion: 'RN',
       addressCountry: 'BR',
     } : undefined,

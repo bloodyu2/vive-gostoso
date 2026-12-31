@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { buildPageMetadata, isLocale } from './page-metadata'
 
-const ROTAS = ['home','come','fique','passeie','explore','participe','conheca','contrate','apoie','blog','sobre','transparencia','mares','mapa','contatos'] as const
+const ROTAS = ['home','come','fique','passeie','explore','participe','conheca','contrate','apoie','blog','sobre','transparencia','mares','mapa','contatos','transfer'] as const
 const LOCALES = ['pt','en','es'] as const
 
 /** O helper devolve `title` como `{ absolute }` para escapar do template do
@@ -88,7 +88,16 @@ describe('buildPageMetadata', () => {
     expect(langs['x-default']).toBe(langs['pt-BR'])
   })
 
-  it('cobre as 15 rotas nos 3 locales, com title e description na faixa', () => {
+  it('a /transfer sai traduzida, com acento e canonica propria', () => {
+    expect(tituloDe(buildPageMetadata('transfer', 'pt'))).toContain('São Miguel do Gostoso')
+    expect(buildPageMetadata('transfer', 'pt').description).toContain('preço')
+    expect(buildPageMetadata('transfer', 'en').description).toContain('airport')
+    expect(buildPageMetadata('transfer', 'es').description).toContain('aeropuerto')
+    expect(buildPageMetadata('transfer', 'en').alternates?.canonical)
+      .toBe('https://www.vivegostoso.com.br/en/transfer')
+  })
+
+  it('cobre as 16 rotas nos 3 locales, com title e description na faixa', () => {
     let contados = 0
     for (const r of ROTAS) {
       for (const lang of LOCALES) {
@@ -101,11 +110,11 @@ describe('buildPageMetadata', () => {
         contados++
       }
     }
-    /* 15 rotas x 3 idiomas (a /contatos entrou em 2026-12-09; a tabua de mares entrou em 2026-09-27, o mapa em /explore/mapa no mesmo dia). O numero fica preso aqui de proposito: se alguem
+    /* 16 rotas x 3 idiomas (a /transfer entrou em 2026-12-23; a /contatos entrou em 2026-12-09; a tabua de mares entrou em 2026-09-27, o mapa em /explore/mapa no mesmo dia). O numero fica preso aqui de proposito: se alguem
        apagar uma rota da lista sem apagar do produto, ou o contrario, este
        teste avisa. A /resolva saiu em 2026-09-07 e o numero caiu de 39 para 36. */
-    expect(ROTAS).toHaveLength(15)
-    expect(contados).toBe(45)
+    expect(ROTAS).toHaveLength(16)
+    expect(contados).toBe(48)
   })
 
   it('openGraph e twitter herdam o mesmo par title/description', () => {

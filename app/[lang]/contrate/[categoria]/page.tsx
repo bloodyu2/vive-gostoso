@@ -15,6 +15,7 @@ import {
   type ProfessionalCategory,
 } from '@/types/professional'
 import Contrate from '@/views/Contrate'
+import { dadosDoContrate } from '@/lib/contrate-servidor'
 
 const BASE_URL = 'https://www.vivegostoso.com.br'
 const OG_IMAGE = `${BASE_URL}/og-image.png`
@@ -35,6 +36,8 @@ function urlCategoria(categoria: string, lang: Locale): string {
 }
 
 type Props = { params: Promise<{ lang: string; categoria: string }> }
+
+export const revalidate = 1800
 
 export function generateStaticParams() {
   return routing.locales.flatMap(lang =>
@@ -94,5 +97,5 @@ export default async function ContrateCategoriaPage({ params }: Props) {
   if (!isCategoria(categoria)) {
     notFound()
   }
-  return <Contrate categoriaInicial={categoria} />
+  return <Contrate categoriaInicial={categoria} {...await dadosDoContrate()} />
 }

@@ -8,6 +8,7 @@ import { redirect } from 'next/navigation'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { indexarParametros, type Parametro } from '@/lib/parametros'
 import type { Business, GostosoEvent, FundEntry, ServiceListing, JobListing, BlogPost } from '@/types/database'
+import { negocioAposentado } from '@/lib/enderecos-aposentados'
 import { PUBLIC_BUSINESS_COLUMNS_WITH_CATEGORY } from '@/lib/supabase/business-columns'
 import { filtroDeIdioma, type IdiomaBlog } from '@/lib/blog/traducoes'
 
@@ -40,7 +41,7 @@ export async function getBusinessesByVerb(verb: string): Promise<Business[]> {
     .order('display_order', { ascending: true })
 
   if (error) { console.error('[getBusinessesByVerb] businesses', error.message); return [] }
-  return (data ?? []) as unknown as Business[]
+  return ((data ?? []) as unknown as Business[]).filter(b => !negocioAposentado(b.slug))
 }
 
 export async function getBusinessSlugs(limit = 50): Promise<string[]> {
@@ -108,12 +109,15 @@ export async function getEvent(id: string): Promise<GostosoEvent | null> {
 
 // ─── Blog ────────────────────────────────────────────────────────────────────
 
+/** Todos os posts publicados no idioma (sem `limit`, nenhum corte), para o /blog
+ *  linkar cada um no HTML. Sem `content`: o cartao nao usa, e com todos os posts
+ *  ele pesaria na pagina. */
 export async function getBlogPosts(lang: IdiomaBlog = 'pt', limit?: number): Promise<BlogPost[]> {
   const supabase = clientePublico()
   const filtro = filtroDeIdioma(lang)
   const base = supabase
     .from('gostoso_blog_posts')
-    .select('id, title, slug, excerpt, cover_url, published_at, tags, author, is_published, faq_jsonld, content, created_at')
+    .select('id, title, slug, excerpt, cover_url, published_at, tags, author, is_published, created_at')
     .eq('is_published', true)
   const filtrada = filtro.operador === 'in'
     ? base.in('slug', filtro.slugs)

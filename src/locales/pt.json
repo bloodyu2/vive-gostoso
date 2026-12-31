@@ -1,5 +1,9 @@
 {
   "meta": {
+    "transfer": {
+      "title": "Transfer São Miguel do Gostoso | Aeroporto Natal",
+      "description": "Transfer do aeroporto de Natal para São Miguel do Gostoso: 110 km, cerca de 1h40. Prestadores verificados, preço fixo e contato direto no WhatsApp."
+    },
     "home": {
       "title": "São Miguel do Gostoso: o que fazer, onde comer e ficar",
       "description": "Guia de São Miguel do Gostoso feito na cidade: restaurantes, pousadas, passeios, maré de hoje nas praias, mapa, eventos e serviços, sem comissão de reserva."
@@ -111,7 +115,7 @@
     "hero_h1_2": "Fique.",
     "hero_h1_3": "Passeie.",
     "hero_brand": "Vive Gostoso.",
-    "hero_sub": "Onde comer, ficar e curtir em São Miguel do Gostoso. Tudo aqui, tudo perto, tudo agora.",
+    "hero_sub": "O que fazer em São Miguel do Gostoso: onde comer, ficar e curtir. Tudo aqui, tudo perto, tudo agora.",
     "cta_explorar": "Explorar a cidade",
     "cta_restaurantes": "Ver restaurantes",
     "stat_negocios": "negócios cadastrados",
@@ -1757,6 +1761,7 @@
     "decline": "Recusar"
   },
   "privacidade": {
+    "meta_description": "Como tratamos seus dados no Vive Gostoso.",
     "title": "Política de Privacidade",
     "sec1_title": "1. Quem somos",
     "sec1_text": "Vive Gostoso é a infraestrutura digital de São Miguel do Gostoso, RN. Operamos sem fins lucrativos e com transparência total.",
